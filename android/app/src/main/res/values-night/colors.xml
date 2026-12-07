@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launch_bg">#16130F</color>
+    <color name="widget_surface">#1D1915</color>
+    <color name="widget_stroke">#3A332A</color>
+    <color name="widget_ink">#ECE3D5</color>
+    <color name="widget_ink2">#A89A86</color>
+    <color name="widget_primary">#E9B96A</color>
+    <color name="widget_on_primary">#2A1C05</color>
+    <color name="widget_track">#2E2820</color>
+    <color name="widget_protein">#DE9298</color>
+    <color name="widget_carb">#E3B769</color>
+    <color name="widget_fat">#93B6D2</color>
+    <color name="widget_btn_secondary_stroke">#3A332A</color>
+</resources>
