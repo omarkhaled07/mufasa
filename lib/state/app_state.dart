@@ -1,0 +1,449 @@
+import 'package:flutter/foundation.dart';
+
+import '../data/adaptive_calories.dart';
+import '../data/adaptive_repository.dart';
+import '../data/date_utils.dart';
+import '../data/food_repository.dart';
+import '../data/gym_repository.dart';
+import '../data/models.dart';
+import '../data/settings_repository.dart';
+import '../data/weight_repository.dart';
+
+class SettingsState extends ChangeNotifier {
+  SettingsState(this._repo);
+
+  final SettingsRepository _repo;
+  AppSettings settings = AppSettings.defaults;
+  bool ready = false;
+
+  Future<void> load() async {
+    settings = await _repo.load();
+    ready = true;
+    notifyListeners();
+  }
+
+  Future<void> save(AppSettings next) async {
+    settings = next;
+    await _repo.save(next);
+    notifyListeners();
+  }
+
+  /// Switches the UI language ('en' or 'ar') and remembers the choice.
+  Future<void> setLanguage(String language) async {
+    if (settings.language == language) return;
+    await save(settings.copyWith(language: language));
+  }
+}
+
+class FoodState extends ChangeNotifier {
+  FoodState(this._repo);
+
+  final FoodRepository _repo;
+
+  DateTime day = dayOnly(DateTime.now());
+  List<MealEntry> meals = [];
+  List<DayCalories> last7 = [];
+  List<DayCalories> last14 = [];
+  bool loading = true;
+
+  double get calories => meals.fold(0, (sum, m) => sum + m.calories);
+  double get protein => meals.fold(0, (sum, m) => sum + m.protein);
+  double get carbs => meals.fold(0, (sum, m) => sum + m.carbs);
+  double get fat => meals.fold(0, (sum, m) => sum + m.fat);
+
+  bool get isToday => dateKey(day) == dateKey(DateTime.now());
+
+  Future<void> load() async {
+    meals = await _repo.mealsForDate(dateKey(day));
+    last7 = await _repo.caloriesForLastDays(7);
+    last14 = await _repo.caloriesForLastDays(14);
+    loading = false;
+    notifyListeners();
+  }
+
+  Future<void> setDay(DateTime next) async {
+    day = dayOnly(next);
+    loading = true;
+    notifyListeners();
+    await load();
+  }
+
+  Future<void> shiftDay(int days) => setDay(day.add(Duration(days: days)));
+
+  Future<void> add(MealEntry meal) async {
+    await _repo.addMeal(meal);
+    await load();
+  }
+
+  Future<void> remove(int id) async {
+    await _repo.deleteMeal(id);
+    await load();
+  }
+}
+
+class GymState extends ChangeNotifier {
+  GymState(this._repo);
+
+  final GymRepository _repo;
+
+  List<Exercise> exercises = [];
+  List<Routine> routines = [];
+  List<Workout> history = [];
+  List<double> weeklyVolume = List<double>.filled(8, 0);
+  Workout? active;
+  List<WorkoutSet> activeSets = [];
+  bool loading = true;
+
+  Set<String> workoutDates = {};
+  Map<String, int> muscleSets = {};
+  int weekStreak = 0;
+
+  bool get hasActiveWorkout => active != null;
+
+  /// Superset group of an exercise in the active workout (from its routine).
+  int? supersetGroupFor(int exerciseId) {
+    final routineId = active?.routineId;
+    if (routineId == null) return null;
+    for (final r in routines) {
+      if (r.id != routineId) continue;
+      for (final item in r.items) {
+        if (item.exerciseId == exerciseId) return item.supersetGroup;
+      }
+    }
+    return null;
+  }
+
+  /// Starts a new workout pre-filled with the last finished one.
+  Future<void> repeatLastWorkout() async {
+    final last = await _repo.lastFinishedWorkout();
+    if (last?.id == null) return;
+    final sets = await _repo.setsForWorkout(last!.id!);
+    final id = await _repo.startWorkout(name: last.name, routineId: last.routineId);
+    for (final set in sets) {
+      await _repo.addSet(WorkoutSet(
+        workoutId: id,
+        exerciseId: set.exerciseId,
+        setIndex: set.setIndex,
+        reps: set.reps,
+        weightKg: set.weightKg,
+      ));
+    }
+    await load();
+  }
+
+  /// Exercise ids in the order they were first added to the active workout.
+  List<int> get activeExerciseIds {
+    final ids = <int>[];
+    for (final set in activeSets) {
+      if (!ids.contains(set.exerciseId)) ids.add(set.exerciseId);
+    }
+    return ids;
+  }
+
+  Exercise? exerciseFor(int id) {
+    for (final e in exercises) {
+      if (e.id == id) return e;
+    }
+    return null;
+  }
+
+  List<WorkoutSet> setsFor(int exerciseId) =>
+      activeSets.where((s) => s.exerciseId == exerciseId).toList();
+
+  Future<void> load() async {
+    exercises = await _repo.allExercises();
+    routines = await _repo.routines();
+    history = await _repo.finishedWorkouts(limit: 40);
+    weeklyVolume = await _repo.weeklyVolume(8);
+    workoutDates = await _repo.workoutDatesSince(
+        dateKey(DateTime.now().subtract(const Duration(days: 60))));
+    muscleSets = await _repo.weeklyMuscleSets();
+    weekStreak = await _repo.consecutiveTrainingWeeks();
+    active = await _repo.activeWorkout();
+    activeSets = active?.id == null
+        ? <WorkoutSet>[]
+        : await _repo.setsForWorkout(active!.id!);
+    loading = false;
+    notifyListeners();
+    if (active != null) await loadPreviousSets();
+  }
+
+  Future<void> searchExercises(String query) async {
+    exercises = await _repo.allExercises(query: query);
+    notifyListeners();
+  }
+
+  Future<void> addExercise(Exercise exercise) async {
+    await _repo.addExercise(exercise);
+    await load();
+  }
+
+  Future<void> deleteRoutine(int id) async {
+    await _repo.deleteRoutine(id);
+    await load();
+  }
+
+  Future<void> createRoutine(String name, List<RoutineExercise> items) async {
+    await _repo.createRoutine(name, items);
+    await load();
+  }
+
+  /// Starts a workout. When [prefillFrom] is given, its exercises are added
+  /// with their target number of empty sets.
+  Future<void> startWorkout({
+    required String name,
+    int? routineId,
+    List<RoutineExercise>? prefillFrom,
+  }) async {
+    final workoutId = await _repo.startWorkout(name: name, routineId: routineId);
+    if (prefillFrom != null) {
+      for (final item in prefillFrom) {
+        for (var i = 0; i < item.targetSets; i++) {
+          await _repo.addSet(WorkoutSet(
+            workoutId: workoutId,
+            exerciseId: item.exerciseId,
+            setIndex: i,
+            reps: item.targetReps,
+          ));
+        }
+      }
+    }
+    await load();
+  }
+
+  Future<void> addSetFor(int exerciseId) async {
+    final workout = active;
+    if (workout?.id == null) return;
+    final count = setsFor(exerciseId).length;
+    await _repo.addSet(WorkoutSet(
+      workoutId: workout!.id!,
+      exerciseId: exerciseId,
+      setIndex: count,
+    ));
+    activeSets = await _repo.setsForWorkout(workout.id!);
+    notifyListeners();
+  }
+
+  Future<void> updateSet(WorkoutSet set) async {
+    await _repo.updateSet(set);
+    final workout = active;
+    if (workout?.id == null) return;
+    activeSets = await _repo.setsForWorkout(workout!.id!);
+    notifyListeners();
+  }
+
+  Future<void> deleteSet(int id) async {
+    await _repo.deleteSet(id);
+    final workout = active;
+    if (workout?.id == null) return;
+    activeSets = await _repo.setsForWorkout(workout!.id!);
+    notifyListeners();
+  }
+
+  Future<void> finishWorkout() async {
+    final workout = active;
+    if (workout?.id == null) return;
+    await _repo.finishWorkout(workout!.id!);
+    await load();
+  }
+
+  Future<void> discardWorkout() async {
+    final workout = active;
+    if (workout?.id == null) return;
+    await _repo.deleteWorkout(workout!.id!);
+    await load();
+  }
+
+  /// Total weight moved in the active workout (kg).
+  double get activeVolume => activeSets.fold(
+      0, (sum, s) => sum + (s.done ? s.weightKg * s.reps : 0));
+
+  // --- editing past workouts and exercises --------------------------------
+  Future<Workout?> workoutById(int id) => _repo.workoutById(id);
+
+  Future<List<WorkoutSet>> setsOfWorkout(int workoutId) =>
+      _repo.setsForWorkout(workoutId);
+
+  Future<void> saveWorkout(Workout workout) async {
+    await _repo.updateWorkout(workout);
+    await load();
+  }
+
+  Future<void> deleteWorkout(int id) async {
+    await _repo.deleteWorkout(id);
+    await load();
+  }
+
+  Future<void> saveSet(WorkoutSet set) => _repo.updateSet(set);
+
+  Future<void> addSetTo(WorkoutSet set) => _repo.addSet(set);
+
+  Future<void> removeSet(int id) => _repo.deleteSet(id);
+
+  Future<List<ExerciseSession>> sessionsFor(int exerciseId) =>
+      _repo.sessionsForExercise(exerciseId);
+
+  Future<WorkoutSet?> bestSetFor(int exerciseId) => _repo.bestSetFor(exerciseId);
+
+  Future<List<WorkoutSet>> previousSetsFor(int exerciseId) =>
+      _repo.previousSetsFor(exerciseId);
+
+  Future<void> updateExercise(Exercise exercise) async {
+    await _repo.updateExercise(exercise);
+    await load();
+  }
+
+  Future<Exercise?> exerciseById(int id) => _repo.exerciseById(id);
+
+  Future<bool> exerciseNameTaken(Exercise e) =>
+      _repo.nameTaken(e.nameEn, e.nameAr, excludeId: e.id);
+
+  Future<void> deleteExercise(int id) async {
+    await _repo.deleteExercise(id);
+    await load();
+  }
+
+  Future<void> saveRoutine(
+      int id, String name, List<RoutineExercise> items) async {
+    await _repo.updateRoutine(id, name, items);
+    await load();
+  }
+
+  Future<void> duplicateRoutine(int id) async {
+    await _repo.duplicateRoutine(id);
+    await load();
+  }
+
+  Future<Routine?> routineById(int id) => _repo.routineById(id);
+
+  /// Last session's sets per exercise, shown as "previous" while logging.
+  Map<int, List<WorkoutSet>> previousSets = {};
+
+  Future<void> loadPreviousSets() async {
+    final map = <int, List<WorkoutSet>>{};
+    for (final id in activeExerciseIds) {
+      final previous = await _repo.previousSetsFor(id);
+      if (previous.isNotEmpty) map[id] = previous;
+    }
+    previousSets = map;
+    notifyListeners();
+  }
+
+}
+
+class WeightState extends ChangeNotifier {
+  WeightState(this._repo);
+
+  final WeightRepository _repo;
+  List<WeightEntry> entries = []; // newest first
+
+  Future<void> load() async {
+    entries = await _repo.entries();
+    notifyListeners();
+  }
+
+  Future<void> log(double kg) async {
+    await _repo.log(kg);
+    await load();
+  }
+
+  Future<void> remove(int id) async {
+    await _repo.delete(id);
+    await load();
+  }
+}
+
+/// Weekly adaptive calorie target: works out the daily burn from the food log
+/// and the weight trend, then moves the goals once a week.
+class AdaptiveState extends ChangeNotifier {
+  AdaptiveState(this._settings);
+
+  final SettingsState _settings;
+  final FoodRepository _food = FoodRepository();
+  final WeightRepository _weight = WeightRepository();
+  final AdaptiveRepository _repo = AdaptiveRepository();
+
+  /// Latest calculation, ready or not.
+  AdaptiveResult? result;
+
+  /// Last applied weekly update, if any.
+  ExpenditurePoint? latest;
+  bool loading = true;
+
+  AppSettings get settings => _settings.settings;
+
+  /// Runs once at startup: makes sure the settings are loaded, then applies a
+  /// weekly update when one is due.
+  Future<void> boot() async {
+    if (!_settings.ready) await _settings.load();
+    await maybeWeeklyUpdate();
+  }
+
+  Future<AdaptiveResult> compute() async {
+    final days = await _food.caloriesForLastDays(adaptiveWindowDays);
+    final weights = await _weight.entries(limit: 200);
+    return computeAdaptive(days: days, weights: weights, settings: settings);
+  }
+
+  Future<void> refresh() async {
+    result = await compute();
+    latest = await _repo.latest();
+    loading = false;
+    notifyListeners();
+  }
+
+  /// Applies a new target when the estimate is ready and a week has passed
+  /// since the last one. Returns true when the goals changed.
+  Future<bool> maybeWeeklyUpdate() async {
+    result = await compute();
+    latest = await _repo.latest();
+    loading = false;
+    final current = settings;
+    final r = result;
+    if (r == null || !current.adaptiveEnabled || !r.ready) {
+      notifyListeners();
+      return false;
+    }
+    final today = dateKey(DateTime.now());
+    final last = latest;
+    if (last != null) {
+      final since = DateTime.parse(today)
+          .difference(DateTime.parse(last.date))
+          .inDays;
+      if (since < 7) {
+        notifyListeners();
+        return false;
+      }
+    }
+    await _repo.save(ExpenditurePoint(
+      date: today,
+      expenditure: r.expenditure!,
+      avgIntake: r.avgIntake ?? 0,
+      trendKgWeek: r.trendKgPerWeek ?? 0,
+      targetTraining: r.targetTraining!,
+      targetRest: r.targetRest!,
+      confidence: r.confidence,
+      loggedDays: r.loggedDays,
+      weightSpanDays: r.weightSpanDays,
+    ));
+    latest = await _repo.latest();
+    await _settings.save(current.copyWith(
+      calorieGoal: r.targetTraining,
+      restCalorieGoal: r.targetRest,
+    ));
+    notifyListeners();
+    return true;
+  }
+
+  /// Weekly change the goals in use should produce, in kg.
+  double? get expectedKgPerWeek {
+    final burn = result?.expenditure;
+    if (burn == null) return null;
+    return kgPerWeekForGoals(
+      trainingGoal: settings.calorieGoal,
+      restGoal: settings.restCalorieGoal,
+      trainingDays: settings.trainingDays.length,
+      expenditure: burn,
+    );
+  }
+}
