@@ -4,10 +4,34 @@ Android app for tracking food macros and gym workouts. Photo of a meal gives an 
 macro breakdown, and the workout side logs sets, reps and weight against a saved routine.
 
 Everything is local: SQLite for food and workout history, `shared_preferences` for settings.
-No account, no server, no analytics. The only network call is the optional photo estimate,
-which goes to Google's Gemini API with a key the user pastes into Settings.
+No account, no server, no analytics. Two things reach the network, both optional: the photo and
+food-name estimates go to Google's Gemini API with a key the user supplies, and a barcode lookup
+reads the product from Open Food Facts.
 
 UI is Arabic (Egyptian dialect) and English, RTL-first, with a switch in Settings.
+
+## Setup: the Gemini API key
+
+The app ships with no key and runs without one.
+
+A key is a free Gemini API key from Google AI Studio: https://aistudio.google.com/apikey
+
+Two ways to supply it:
+
+- In the app: Settings > Gemini API key, paste it, save. It is stored on the phone only.
+- At build time: `flutter run --dart-define=GEMINI_API_KEY=your_key`, or the same flag on
+  `flutter build apk`. A key saved in Settings takes priority over the build-time one.
+
+What needs the key:
+
+- Photo scan. Estimating a meal's macros from a photo. Without a key the scan screen stops and
+  tells the user the key is missing.
+- Adding a food by name. The meal form asks the model for calories and macros per unit and caches
+  the answer on the phone. Without a key a food already in that cache still works; a new one does
+  not.
+- Barcode lookup does not use it. The product is read from Open Food Facts over the internet.
+- Everything else works offline with no key: routines, logging sets, the rest timer, weight,
+  progress charts and the home-screen widget.
 
 ## Stack
 
@@ -22,8 +46,7 @@ UI is Arabic (Egyptian dialect) and English, RTL-first, with a switch in Setting
 1. Flutter stable, JDK 17, Android SDK 36.
 2. `flutter pub get`
 3. `flutter run` on a device or emulator.
-4. Settings > paste a free Gemini API key from https://aistudio.google.com/apikey, or run with
-   `flutter run --dart-define=GEMINI_API_KEY=your_key`.
+4. Add a Gemini API key if you want photo scanning and food lookup by name (see Setup above).
 
 Release build:
 
