@@ -47,3 +47,7 @@ repo; create it with `storeFile`, `storePassword`, `keyAlias`, `keyPassword`.
 ## Version
 
 0.10.1 (versionCode 15)
+
+## License
+
+MIT, copyright 2026 Omar Khaled. See [LICENSE](LICENSE).
