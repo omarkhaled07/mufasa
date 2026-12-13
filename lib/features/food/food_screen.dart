@@ -50,8 +50,11 @@ class _FoodScreenState extends State<FoodScreen> {
       if (lost.isEmpty || !mounted) return;
       final file = lost.file;
       if (file != null) {
-        await Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => ScanScreen(imagePath: file.path)));
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ScanScreen(imagePath: file.path),
+          ),
+        );
       } else {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(S.photoLost)));
@@ -63,11 +66,17 @@ class _FoodScreenState extends State<FoodScreen> {
 
   Future<void> _pick(ImageSource source) async {
     final navigator = Navigator.of(context);
-    final XFile? picked = await ImagePicker()
-        .pickImage(source: source, maxWidth: 1280, imageQuality: 80);
+    final XFile? picked = await ImagePicker().pickImage(
+      source: source,
+      maxWidth: 1280,
+      imageQuality: 80,
+    );
     if (picked == null) return;
-    await navigator.push(MaterialPageRoute<void>(
-        builder: (_) => ScanScreen(imagePath: picked.path)));
+    await navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => ScanScreen(imagePath: picked.path),
+      ),
+    );
   }
 
   @override
@@ -87,20 +96,26 @@ class _FoodScreenState extends State<FoodScreen> {
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: theme.colorScheme.outlineVariant),
             ),
-            child: Row(children: [
-              IconButton(
+            child: Row(
+              children: [
+                IconButton(
                   icon: Icon(rtl ? Icons.chevron_right : Icons.chevron_left),
-                  onPressed: () => food.shiftDay(-1)),
-              Expanded(
-                child: Center(
-                  child: Text(food.isToday ? S.today : dateKey(food.day),
-                      style: theme.textTheme.titleSmall),
+                  onPressed: () => food.shiftDay(-1),
                 ),
-              ),
-              IconButton(
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      food.isToday ? S.today : dateKey(food.day),
+                      style: theme.textTheme.titleSmall,
+                    ),
+                  ),
+                ),
+                IconButton(
                   icon: Icon(rtl ? Icons.chevron_left : Icons.chevron_right),
-                  onPressed: food.isToday ? null : () => food.shiftDay(1)),
-            ]),
+                  onPressed: food.isToday ? null : () => food.shiftDay(1),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: Gap.s),
           SectionCard(
@@ -125,25 +140,48 @@ class _FoodScreenState extends State<FoodScreen> {
                 onDismissed: (_) => food.remove(m.id!),
                 background: Container(
                   decoration: BoxDecoration(
-                      color: theme.colorScheme.errorContainer,
-                      borderRadius: BorderRadius.circular(18)),
+                    color: theme.colorScheme.errorContainer,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
                 ),
                 child: Card(
                   child: ListTile(
-                    leading: m.photoPath != null &&
-                            File(m.photoPath!).existsSync()
+                    leading:
+                        m.photoPath != null && File(m.photoPath!).existsSync()
                         ? ClipRRect(
                             borderRadius: BorderRadius.circular(10),
-                            child: Image.file(File(m.photoPath!),
-                                width: 48, height: 48, fit: BoxFit.cover))
-                        : Icon(Icons.restaurant_outlined,
-                            color: theme.colorScheme.primary),
+                            child: Image.file(
+                              File(m.photoPath!),
+                              width: 48,
+                              height: 48,
+                              fit: BoxFit.cover,
+                            ),
+                          )
+                        : Icon(
+                            Icons.restaurant_outlined,
+                            color: theme.colorScheme.primary,
+                          ),
                     title: Text(m.name),
                     subtitle: Text(
-                        '${S.protein} ${m.protein.round()} · ${S.carbs} ${m.carbs.round()} · ${S.fat} ${m.fat.round()}',
-                        style: theme.textTheme.bodySmall),
-                    trailing: Text('${m.calories.round()} ${S.kcal}',
-                        style: theme.textTheme.titleSmall),
+                      '${S.protein} ${m.protein.round()} · ${S.carbs} ${m.carbs.round()} · ${S.fat} ${m.fat.round()}',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${m.calories.round()} ${S.kcal}',
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        const SizedBox(width: 4),
+                        IconButton(
+                          icon: const Icon(Icons.replay, size: 20),
+                          visualDensity: VisualDensity.compact,
+                          tooltip: S.repeatMeal,
+                          onPressed: () => _repeatMeal(context, food, m),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -171,66 +209,88 @@ class _FoodScreenState extends State<FoodScreen> {
         reverse: true,
         children: [
           for (final d in food.last14.reversed)
-            Builder(builder: (context) {
-              final date = DateTime.parse(d.date);
-              final goal = settings.calorieGoalFor(date);
-              final selected = d.date == dateKey(food.day);
-              final trained = gym.workoutDates.contains(d.date);
-              Color? dot;
-              if (d.calories > 0) {
-                dot = d.calories <= goal * 1.1 && d.calories >= goal * 0.8
-                    ? const Color(0xFFAE7420)
-                    : const Color(0xFFB4655A);
-              }
-              return InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => food.setDay(date),
-                child: Container(
-                  width: 46,
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    color: selected
-                        ? theme.colorScheme.primaryContainer
-                        : theme.colorScheme.surfaceContainerLow,
-                    border: Border.all(
+            Builder(
+              builder: (context) {
+                final date = DateTime.parse(d.date);
+                final goal = settings.calorieGoalFor(date);
+                final selected = d.date == dateKey(food.day);
+                final trained = gym.workoutDates.contains(d.date);
+                Color? dot;
+                if (d.calories > 0) {
+                  dot = d.calories <= goal * 1.1 && d.calories >= goal * 0.8
+                      ? const Color(0xFFAE7420)
+                      : const Color(0xFFB4655A);
+                }
+                return InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => food.setDay(date),
+                  child: Container(
+                    width: 46,
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      color: selected
+                          ? theme.colorScheme.primaryContainer
+                          : theme.colorScheme.surfaceContainerLow,
+                      border: Border.all(
                         color: selected
                             ? theme.colorScheme.primary.withValues(alpha: 0.5)
-                            : theme.colorScheme.outlineVariant),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(S.t('wd${date.weekday}'),
+                            : theme.colorScheme.outlineVariant,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          S.t('wd${date.weekday}'),
                           style: theme.textTheme.labelSmall,
                           maxLines: 1,
-                          overflow: TextOverflow.clip),
-                      Text('${date.day}', style: theme.textTheme.titleSmall),
-                      SizedBox(
-                        height: 18,
-                        child: trained
-                            ? const Icon(Icons.fitness_center, size: 14)
-                            : (dot == null
-                                ? const SizedBox.shrink()
-                                : Icon(Icons.circle, size: 8, color: dot)),
-                      ),
-                    ],
+                          overflow: TextOverflow.clip,
+                        ),
+                        Text('${date.day}', style: theme.textTheme.titleSmall),
+                        SizedBox(
+                          height: 18,
+                          child: trained
+                              ? const Icon(Icons.fitness_center, size: 14)
+                              : (dot == null
+                                    ? const SizedBox.shrink()
+                                    : Icon(Icons.circle, size: 8, color: dot)),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            }),
+                );
+              },
+            ),
         ],
       ),
     );
   }
 
   Widget _total(BuildContext context, String value, String label) => Column(
-        children: [
-          NumText(value, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 2),
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
-        ],
-      );
+    children: [
+      NumText(value, style: Theme.of(context).textTheme.titleLarge),
+      const SizedBox(height: 2),
+      Text(label, style: Theme.of(context).textTheme.bodySmall),
+    ],
+  );
+
+  /// Copies a meal into the day on screen, with an undo in case of a mistap.
+  Future<void> _repeatMeal(
+    BuildContext context,
+    FoodState food,
+    MealEntry meal,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final id = await food.repeat(meal);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(S.repeatMealDone),
+        action: SnackBarAction(label: S.undo, onPressed: () => food.remove(id)),
+      ),
+    );
+  }
 
   void _showAddSheet() {
     showModalBottomSheet<void>(
@@ -260,8 +320,11 @@ class _FoodScreenState extends State<FoodScreen> {
               title: Text(S.t('addByBarcode')),
               onTap: () {
                 Navigator.pop(sheetContext);
-                Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => const BarcodeScreen()));
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const BarcodeScreen(),
+                  ),
+                );
               },
             ),
             ListTile(
@@ -269,8 +332,11 @@ class _FoodScreenState extends State<FoodScreen> {
               title: Text(S.addEgyptianDish),
               onTap: () {
                 Navigator.pop(sheetContext);
-                Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => const DishPickerScreen()));
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const DishPickerScreen(),
+                  ),
+                );
               },
             ),
             ListTile(
@@ -278,8 +344,11 @@ class _FoodScreenState extends State<FoodScreen> {
               title: Text(S.addManual),
               onTap: () {
                 Navigator.pop(sheetContext);
-                Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => const MealFormScreen()));
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const MealFormScreen(),
+                  ),
+                );
               },
             ),
           ],

@@ -93,6 +93,9 @@ class S {
   static String get routines => t('routines');
   static String get restDoneTitle => t('restDoneTitle');
   static String get suggestNext => t('suggestNext');
+  static String get repeatMeal => t('repeatMeal');
+  static String get repeatMealDone => t('repeatMealDone');
+  static String get undo => t('undo');
   static String get restDoneBody => t('restDoneBody');
   static String get restChannel => t('restChannel');
   static String get history => t('history');
@@ -311,6 +314,9 @@ class S {
   'restTimer': 'Rest timer',
   'restDoneTitle': 'Rest finished',
   'suggestNext': 'Suggested next',
+  'repeatMeal': 'Repeat meal',
+  'repeatMealDone': 'Added again',
+  'undo': 'Undo',
   'restDoneBody': 'Time for the next set',
   'restChannel': 'Rest timer',
   'start': 'Start',
@@ -604,6 +610,9 @@ class S {
   'restTimer': 'عداد الراحة',
   'restDoneTitle': 'خلصت الراحة',
   'suggestNext': 'الاقتراح',
+  'repeatMeal': 'كرّر الأكلة',
+  'repeatMealDone': 'اتضافت تاني',
+  'undo': 'تراجع',
   'restDoneBody': 'وقت المجموعة الجديدة',
   'restChannel': 'مؤقت الراحة',
   'start': 'ابدأ',

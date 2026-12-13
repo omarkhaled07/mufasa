@@ -80,6 +80,26 @@ class FoodState extends ChangeNotifier {
     await _repo.deleteMeal(id);
     await load();
   }
+
+  /// Copies [meal] into the day being viewed, one tap from any meal row.
+  /// Returns the new entry's id so the caller can offer an undo.
+  Future<int> repeat(MealEntry meal) async {
+    final id = await _repo.addMeal(
+      MealEntry(
+        date: dateKey(day),
+        name: meal.name,
+        calories: meal.calories,
+        protein: meal.protein,
+        carbs: meal.carbs,
+        fat: meal.fat,
+        photoPath: meal.photoPath,
+        source: meal.source,
+        createdAt: DateTime.now().toIso8601String(),
+      ),
+    );
+    await load();
+    return id;
+  }
 }
 
 class GymState extends ChangeNotifier {
