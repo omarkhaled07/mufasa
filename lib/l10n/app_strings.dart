@@ -92,6 +92,7 @@ class S {
   static String get exercises => t('exercises');
   static String get routines => t('routines');
   static String get restDoneTitle => t('restDoneTitle');
+  static String get suggestNext => t('suggestNext');
   static String get restDoneBody => t('restDoneBody');
   static String get restChannel => t('restChannel');
   static String get history => t('history');
@@ -309,6 +310,7 @@ class S {
   'repsCol': 'reps',
   'restTimer': 'Rest timer',
   'restDoneTitle': 'Rest finished',
+  'suggestNext': 'Suggested next',
   'restDoneBody': 'Time for the next set',
   'restChannel': 'Rest timer',
   'start': 'Start',
@@ -601,6 +603,7 @@ class S {
   'repsCol': 'عدد',
   'restTimer': 'عداد الراحة',
   'restDoneTitle': 'خلصت الراحة',
+  'suggestNext': 'الاقتراح',
   'restDoneBody': 'وقت المجموعة الجديدة',
   'restChannel': 'مؤقت الراحة',
   'start': 'ابدأ',

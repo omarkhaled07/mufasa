@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/app_strings.dart';
 import '../../l10n/labels.dart';
+import '../../data/progression.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import 'elapsed_timer.dart';
@@ -125,9 +126,22 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
     return '$weight ${S.kgCol} × ${set.reps}';
   }
 
+  /// The hint under the exercise name: "Suggested next: 85 kg x 10".
+  String _suggestionText(ProgressionSuggestion suggestion) {
+    if (!suggestion.addsWeight) {
+      return '${S.suggestNext}: ${suggestion.reps} ${S.repsCol}';
+    }
+    final weight = suggestion.weightKg == suggestion.weightKg.roundToDouble()
+        ? suggestion.weightKg.round().toString()
+        : suggestion.weightKg.toString();
+    return '${S.suggestNext}: $weight ${S.kgCol} × ${suggestion.reps}';
+  }
+
   Widget _exerciseCard(GymState gym, int exerciseId) {
+    final theme = Theme.of(context);
     final exercise = gym.exerciseFor(exerciseId);
     final sets = gym.setsFor(exerciseId);
+    final suggestion = gym.suggestionFor(exerciseId);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(Gap.l),
@@ -177,6 +191,40 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
                   ),
               ],
             ),
+            if (suggestion != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => gym.applySuggestion(exerciseId, suggestion),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 4,
+                      horizontal: 6,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.trending_up,
+                          size: 16,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            _suggestionText(suggestion),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             const SizedBox(height: 8),
             for (var i = 0; i < sets.length; i++)
               SetRow(

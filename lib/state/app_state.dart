@@ -6,6 +6,7 @@ import '../data/date_utils.dart';
 import '../data/food_repository.dart';
 import '../data/gym_repository.dart';
 import '../data/models.dart';
+import '../data/progression.dart';
 import '../data/settings_repository.dart';
 import '../data/weight_repository.dart';
 
@@ -118,15 +119,20 @@ class GymState extends ChangeNotifier {
     final last = await _repo.lastFinishedWorkout();
     if (last?.id == null) return;
     final sets = await _repo.setsForWorkout(last!.id!);
-    final id = await _repo.startWorkout(name: last.name, routineId: last.routineId);
+    final id = await _repo.startWorkout(
+      name: last.name,
+      routineId: last.routineId,
+    );
     for (final set in sets) {
-      await _repo.addSet(WorkoutSet(
-        workoutId: id,
-        exerciseId: set.exerciseId,
-        setIndex: set.setIndex,
-        reps: set.reps,
-        weightKg: set.weightKg,
-      ));
+      await _repo.addSet(
+        WorkoutSet(
+          workoutId: id,
+          exerciseId: set.exerciseId,
+          setIndex: set.setIndex,
+          reps: set.reps,
+          weightKg: set.weightKg,
+        ),
+      );
     }
     await load();
   }
@@ -156,7 +162,8 @@ class GymState extends ChangeNotifier {
     history = await _repo.finishedWorkouts(limit: 40);
     weeklyVolume = await _repo.weeklyVolume(8);
     workoutDates = await _repo.workoutDatesSince(
-        dateKey(DateTime.now().subtract(const Duration(days: 60))));
+      dateKey(DateTime.now().subtract(const Duration(days: 60))),
+    );
     muscleSets = await _repo.weeklyMuscleSets();
     weekStreak = await _repo.consecutiveTrainingWeeks();
     active = await _repo.activeWorkout();
@@ -195,7 +202,10 @@ class GymState extends ChangeNotifier {
     int? routineId,
     List<RoutineExercise>? prefillFrom,
   }) async {
-    final workoutId = await _repo.startWorkout(name: name, routineId: routineId);
+    final workoutId = await _repo.startWorkout(
+      name: name,
+      routineId: routineId,
+    );
     if (prefillFrom != null) {
       for (final item in prefillFrom) {
         // Last session's numbers for this exercise, so the sets open filled in
@@ -203,17 +213,64 @@ class GymState extends ChangeNotifier {
         final previous = await _repo.previousSetsFor(item.exerciseId);
         for (var i = 0; i < item.targetSets; i++) {
           final from = previousSetAt(previous, i);
-          await _repo.addSet(WorkoutSet(
-            workoutId: workoutId,
-            exerciseId: item.exerciseId,
-            setIndex: i,
-            reps: from?.reps ?? item.targetReps,
-            weightKg: from?.weightKg ?? 0,
-          ));
+          await _repo.addSet(
+            WorkoutSet(
+              workoutId: workoutId,
+              exerciseId: item.exerciseId,
+              setIndex: i,
+              reps: from?.reps ?? item.targetReps,
+              weightKg: from?.weightKg ?? 0,
+            ),
+          );
         }
       }
     }
     await load();
+  }
+
+  /// Target reps for an exercise: the routine's target when the workout came
+  /// from a routine, otherwise what he did on the first set last time.
+  int targetRepsFor(int exerciseId) {
+    final routineId = active?.routineId;
+    if (routineId != null) {
+      for (final routine in routines) {
+        if (routine.id != routineId) continue;
+        for (final item in routine.items) {
+          if (item.exerciseId == exerciseId) return item.targetReps;
+        }
+      }
+    }
+    final previous = previousSets[exerciseId];
+    if (previous != null && previous.isNotEmpty) return previous.first.reps;
+    return 0;
+  }
+
+  /// A step to try on this exercise, or null when last session missed target.
+  ProgressionSuggestion? suggestionFor(int exerciseId) {
+    final previous = previousSets[exerciseId];
+    if (previous == null || previous.isEmpty) return null;
+    return suggestProgression(
+      previous: previous,
+      targetReps: targetRepsFor(exerciseId),
+    );
+  }
+
+  /// Fills every set of the exercise with the suggestion. Only ever called from
+  /// the hint on the card, so nothing changes without a tap.
+  Future<void> applySuggestion(
+    int exerciseId,
+    ProgressionSuggestion suggestion,
+  ) async {
+    for (final set in setsFor(exerciseId)) {
+      if (set.id == null) continue;
+      await _repo.updateSet(
+        set.copyWith(reps: suggestion.reps, weightKg: suggestion.weightKg),
+      );
+    }
+    final workout = active;
+    if (workout?.id == null) return;
+    activeSets = await _repo.setsForWorkout(workout!.id!);
+    notifyListeners();
   }
 
   Future<void> addSetFor(int exerciseId) async {
@@ -231,13 +288,15 @@ class GymState extends ChangeNotifier {
       }
     }
     final from = previousSetAt(previous, count);
-    await _repo.addSet(WorkoutSet(
-      workoutId: workout!.id!,
-      exerciseId: exerciseId,
-      setIndex: count,
-      weightKg: from?.weightKg ?? 0,
-      reps: from?.reps ?? 0,
-    ));
+    await _repo.addSet(
+      WorkoutSet(
+        workoutId: workout!.id!,
+        exerciseId: exerciseId,
+        setIndex: count,
+        weightKg: from?.weightKg ?? 0,
+        reps: from?.reps ?? 0,
+      ),
+    );
     activeSets = await _repo.setsForWorkout(workout.id!);
     notifyListeners();
   }
@@ -273,8 +332,8 @@ class GymState extends ChangeNotifier {
   }
 
   /// Total weight moved in the active workout (kg).
-  double get activeVolume => activeSets.fold(
-      0, (sum, s) => sum + (s.done ? s.weightKg * s.reps : 0));
+  double get activeVolume =>
+      activeSets.fold(0, (sum, s) => sum + (s.done ? s.weightKg * s.reps : 0));
 
   // --- editing past workouts and exercises --------------------------------
   Future<Workout?> workoutById(int id) => _repo.workoutById(id);
@@ -301,7 +360,8 @@ class GymState extends ChangeNotifier {
   Future<List<ExerciseSession>> sessionsFor(int exerciseId) =>
       _repo.sessionsForExercise(exerciseId);
 
-  Future<WorkoutSet?> bestSetFor(int exerciseId) => _repo.bestSetFor(exerciseId);
+  Future<WorkoutSet?> bestSetFor(int exerciseId) =>
+      _repo.bestSetFor(exerciseId);
 
   Future<List<WorkoutSet>> previousSetsFor(int exerciseId) =>
       _repo.previousSetsFor(exerciseId);
@@ -322,7 +382,10 @@ class GymState extends ChangeNotifier {
   }
 
   Future<void> saveRoutine(
-      int id, String name, List<RoutineExercise> items) async {
+    int id,
+    String name,
+    List<RoutineExercise> items,
+  ) async {
     await _repo.updateRoutine(id, name, items);
     await load();
   }
@@ -346,7 +409,6 @@ class GymState extends ChangeNotifier {
     previousSets = map;
     notifyListeners();
   }
-
 }
 
 class WeightState extends ChangeNotifier {
@@ -433,22 +495,26 @@ class AdaptiveState extends ChangeNotifier {
         return false;
       }
     }
-    await _repo.save(ExpenditurePoint(
-      date: today,
-      expenditure: r.expenditure!,
-      avgIntake: r.avgIntake ?? 0,
-      trendKgWeek: r.trendKgPerWeek ?? 0,
-      targetTraining: r.targetTraining!,
-      targetRest: r.targetRest!,
-      confidence: r.confidence,
-      loggedDays: r.loggedDays,
-      weightSpanDays: r.weightSpanDays,
-    ));
+    await _repo.save(
+      ExpenditurePoint(
+        date: today,
+        expenditure: r.expenditure!,
+        avgIntake: r.avgIntake ?? 0,
+        trendKgWeek: r.trendKgPerWeek ?? 0,
+        targetTraining: r.targetTraining!,
+        targetRest: r.targetRest!,
+        confidence: r.confidence,
+        loggedDays: r.loggedDays,
+        weightSpanDays: r.weightSpanDays,
+      ),
+    );
     latest = await _repo.latest();
-    await _settings.save(current.copyWith(
-      calorieGoal: r.targetTraining,
-      restCalorieGoal: r.targetRest,
-    ));
+    await _settings.save(
+      current.copyWith(
+        calorieGoal: r.targetTraining,
+        restCalorieGoal: r.targetRest,
+      ),
+    );
     notifyListeners();
     return true;
   }
