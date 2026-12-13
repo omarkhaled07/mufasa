@@ -11,6 +11,7 @@ import 'streak_calendar.dart';
 import '../../data/checkin.dart';
 import '../../data/week_review.dart';
 import '../../data/date_utils.dart';
+import 'exercise_trend_card.dart';
 
 FlTitlesData _noTitles() => const FlTitlesData(
   topTitles: AxisTitles(),
@@ -68,6 +69,7 @@ class ProgressScreen extends StatelessWidget {
         ),
         const SizedBox(height: Gap.l),
         StreakCalendar(mealDays: food.mealDays, workoutDates: gym.workoutDates),
+        const ExerciseTrendCard(),
         SectionHeader(S.volumeLast8Weeks),
         SectionCard(
           child: SizedBox(

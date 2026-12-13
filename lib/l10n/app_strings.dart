@@ -98,6 +98,11 @@ class S {
   static String get streakCalendar => t('streakCalendar');
   static String get checkInTitle => t('checkInTitle');
   static String get weekReview => t('weekReview');
+  static String get exerciseTrend => t('exerciseTrend');
+  static String get trendEst1rm => t('trendEst1rm');
+  static String get trendPr => t('trendPr');
+  static String get trendNewPr => t('trendNewPr');
+  static String get trendNoData => t('trendNoData');
   static String get weekDaysLogged => t('weekDaysLogged');
   static String get weekAvgCalories => t('weekAvgCalories');
   static String get weekAvgProtein => t('weekAvgProtein');
@@ -336,6 +341,11 @@ class S {
   'streakCalendar': 'Streak calendar',
   'checkInTitle': 'How did last week feel?',
   'weekReview': 'This week',
+  'exerciseTrend': 'Exercise trend',
+  'trendEst1rm': 'estimated 1RM',
+  'trendPr': 'best set',
+  'trendNewPr': 'New best',
+  'trendNoData': 'No sets logged yet for this exercise',
   'weekDaysLogged': 'days logged',
   'weekAvgCalories': 'avg kcal',
   'weekAvgProtein': 'avg protein',
@@ -649,6 +659,11 @@ class S {
   'streakCalendar': 'تقويم الالتزام',
   'checkInTitle': 'الأسبوع اللي فات كان عامل إيه؟',
   'weekReview': 'الأسبوع ده',
+  'exerciseTrend': 'تطور التمرين',
+  'trendEst1rm': 'أقصى وزن تقديري',
+  'trendPr': 'أفضل سيت',
+  'trendNewPr': 'أفضل رقم جديد',
+  'trendNoData': 'لسه مفيش سيتات مسجلة للتمرين ده',
   'weekDaysLogged': 'أيام مسجلة',
   'weekAvgCalories': 'متوسط السعرات',
   'weekAvgProtein': 'متوسط البروتين',

@@ -33,8 +33,12 @@ class AdaptiveCard extends StatelessWidget {
     );
   }
 
-  Widget _ready(BuildContext context, AdaptiveState adaptive,
-      AppSettings settings, AdaptiveResult result) {
+  Widget _ready(
+    BuildContext context,
+    AdaptiveState adaptive,
+    AppSettings settings,
+    AdaptiveResult result,
+  ) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final burn = result.expenditure ?? 0;
@@ -43,21 +47,30 @@ class AdaptiveCard extends StatelessWidget {
     final last = adaptive.latest;
     final lastLabel = last == null
         ? ''
-        : S.t('adaptiveUpdated')
-            .replaceAll('{d}', '${int.parse(last.date.substring(8, 10))}')
-            .replaceAll('{m}', S.t('m${int.parse(last.date.substring(5, 7))}'));
+        : S
+              .t('adaptiveUpdated')
+              .replaceAll('{d}', '${int.parse(last.date.substring(8, 10))}')
+              .replaceAll(
+                '{m}',
+                S.t('m${int.parse(last.date.substring(5, 7))}'),
+              );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(children: [
-          const _Badge(icon: Icons.local_fire_department_outlined),
-          const SizedBox(width: Gap.m),
-          Expanded(
-              child:
-                  Text(S.t('adaptiveBurn'), style: theme.textTheme.titleSmall)),
-          _ConfidenceChip(result.confidence),
-        ]),
+        Row(
+          children: [
+            const _Badge(icon: Icons.local_fire_department_outlined),
+            const SizedBox(width: Gap.m),
+            Expanded(
+              child: Text(
+                S.t('adaptiveBurn'),
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
+            _ConfidenceChip(result.confidence),
+          ],
+        ),
         const SizedBox(height: Gap.l),
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -69,40 +82,57 @@ class AdaptiveCard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: Gap.xs),
-        Text(S.t('adaptiveFrom').replaceAll('{d}', '${result.loggedDays}'),
-            style: theme.textTheme.bodySmall),
+        Text(
+          S.t('adaptiveFrom').replaceAll('{d}', '${result.loggedDays}'),
+          style: theme.textTheme.bodySmall,
+        ),
         const SizedBox(height: Gap.l),
         Divider(color: scheme.outlineVariant, height: 1),
         const SizedBox(height: Gap.l),
-        Row(children: [
-          Expanded(
-              child: Text(S.t('adaptiveGoalToday'),
-                  style: theme.textTheme.bodyMedium)),
-          NumText('${fmtInt(goal)} ${S.kcal}',
-              style: theme.textTheme.titleMedium),
-        ]),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                S.t('adaptiveGoalToday'),
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+            NumText(
+              '${fmtInt(goal)} ${S.kcal}',
+              style: theme.textTheme.titleMedium,
+            ),
+          ],
+        ),
         const SizedBox(height: Gap.s),
-        Row(children: [
-          Icon(_rateIcon(settings.goalMode), size: 16, color: scheme.primary),
-          const SizedBox(width: Gap.s),
-          Expanded(
-            child: Text(_rateLine(settings.goalMode, rate),
-                style: theme.textTheme.bodySmall),
-          ),
-        ]),
+        Row(
+          children: [
+            Icon(_rateIcon(settings.goalMode), size: 16, color: scheme.primary),
+            const SizedBox(width: Gap.s),
+            Expanded(
+              child: Text(
+                _rateLine(settings.goalMode, rate),
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          ],
+        ),
         if (lastLabel.isNotEmpty) ...[
           const SizedBox(height: Gap.m),
-          Row(children: [
-            Expanded(
-                child: Text(lastLabel, style: theme.textTheme.labelSmall)),
-            TextButton(
-              style: TextButton.styleFrom(
+          Row(
+            children: [
+              Expanded(
+                child: Text(lastLabel, style: theme.textTheme.labelSmall),
+              ),
+              TextButton(
+                style: TextButton.styleFrom(
                   minimumSize: const Size(0, 36),
-                  padding: const EdgeInsets.symmetric(horizontal: Gap.s)),
-              onPressed: () => _howDialog(context),
-              child: Text(S.t('adaptiveHow')),
-            ),
-          ]),
+                  padding: const EdgeInsets.symmetric(horizontal: Gap.s),
+                ),
+                onPressed: () => _howDialog(context),
+                child: Text(S.t('adaptiveHow')),
+              ),
+            ],
+          ),
         ],
       ],
     );
@@ -113,24 +143,32 @@ class AdaptiveCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(children: [
-          const _Badge(icon: Icons.hourglass_empty),
-          const SizedBox(width: Gap.m),
-          Expanded(
-              child: Text(S.t('adaptiveNeedTitle'),
-                  style: theme.textTheme.titleSmall)),
-        ]),
+        Row(
+          children: [
+            const _Badge(icon: Icons.hourglass_empty),
+            const SizedBox(width: Gap.m),
+            Expanded(
+              child: Text(
+                S.t('adaptiveNeedTitle'),
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: Gap.m),
         if (result.needsIntake)
           _need(
             context,
-            S.t('adaptiveNeedIntake')
+            S
+                .t('adaptiveNeedIntake')
                 .replaceAll('{n}', '$minLoggedDays')
                 .replaceAll('{d}', '${result.loggedDays}'),
           ),
         if (result.needsWeight)
-          _need(context, S.t('adaptiveNeedWeight')
-              .replaceAll('{n}', '$minWeightSpanDays')),
+          _need(
+            context,
+            S.t('adaptiveNeedWeight').replaceAll('{n}', '$minWeightSpanDays'),
+          ),
         const SizedBox(height: Gap.s),
         Text(S.t('adaptiveManualStill'), style: theme.textTheme.bodySmall),
       ],
@@ -141,15 +179,21 @@ class AdaptiveCard extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: Gap.s),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Icon(Icons.circle,
-              size: 6, color: theme.colorScheme.onSurfaceVariant),
-        ),
-        const SizedBox(width: Gap.m),
-        Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
-      ]),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Icon(
+              Icons.circle,
+              size: 6,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(width: Gap.m),
+          Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
+        ],
+      ),
     );
   }
 
@@ -172,8 +216,10 @@ class AdaptiveCard extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: Text(S.t('adaptiveHow')),
         content: SingleChildScrollView(
-          child: Text(S.t('adaptiveHowBody'),
-              style: Theme.of(dialogContext).textTheme.bodyMedium),
+          child: Text(
+            S.t('adaptiveHowBody'),
+            style: Theme.of(dialogContext).textTheme.bodyMedium,
+          ),
         ),
         actions: [
           TextButton(
@@ -227,9 +273,7 @@ class _ConfidenceChip extends StatelessWidget {
       ),
       child: Text(
         S.t(key),
-        style: Theme.of(context)
-            .textTheme
-            .labelSmall
+        style: Theme.of(context).textTheme.labelSmall
             ?.copyWith(color: scheme.onPrimaryContainer),
       ),
     );

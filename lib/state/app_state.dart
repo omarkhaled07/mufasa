@@ -4,6 +4,7 @@ import '../data/adaptive_calories.dart';
 import '../data/adaptive_repository.dart';
 import '../data/checkin.dart';
 import '../data/date_utils.dart';
+import '../data/exercise_trend.dart';
 import '../data/food_cache.dart';
 import '../data/food_repository.dart';
 import '../data/gym_repository.dart';
@@ -411,6 +412,13 @@ class GymState extends ChangeNotifier {
 
   Future<WorkoutSet?> bestSetFor(int exerciseId) =>
       _repo.bestSetFor(exerciseId);
+
+  /// Estimated 1RM per session, the all-time best set and whether the last
+  /// session set a new best, for one exercise.
+  Future<ExerciseTrend> trendFor(int exerciseId) async {
+    final sessions = await _repo.sessionsForExercise(exerciseId, limit: 40);
+    return buildExerciseTrend(sessions);
+  }
 
   Future<List<WorkoutSet>> previousSetsFor(int exerciseId) =>
       _repo.previousSetsFor(exerciseId);
