@@ -30,6 +30,10 @@ class AppSettings {
   /// Monday dateKey of the last weekly check-in, or '' when never answered.
   final String checkInWeek;
 
+  /// The last weekly coach note and the Monday of the week it belongs to.
+  final String coachNote;
+  final String coachNoteWeek;
+
   /// When on, the weekly estimate moves the calorie goals for the user.
   final bool adaptiveEnabled;
 
@@ -51,6 +55,8 @@ class AppSettings {
     this.language = 'en',
     this.visionModels = '',
     this.checkInWeek = '',
+    this.coachNote = '',
+    this.coachNoteWeek = '',
     this.adaptiveEnabled = true,
     this.goalMode = 'lose',
     this.goalPace = 'steady',
@@ -85,6 +91,8 @@ class AppSettings {
     String? language,
     String? visionModels,
     String? checkInWeek,
+    String? coachNote,
+    String? coachNoteWeek,
     bool? adaptiveEnabled,
     String? goalMode,
     String? goalPace,
@@ -123,6 +131,8 @@ class SettingsRepository {
   static const _kGoalMode = 'goal_mode';
   static const _kGoalPace = 'goal_pace';
   static const _kCheckInWeek = 'checkin_week';
+  static const _kCoachNote = 'coach_note';
+  static const _kCoachNoteWeek = 'coach_note_week';
 
   /// A key can also be injected at build time:
   /// flutter run --dart-define=GEMINI_API_KEY=...
@@ -168,6 +178,8 @@ class SettingsRepository {
       goalMode: prefs.getString(_kGoalMode) ?? AppSettings.defaults.goalMode,
       goalPace: prefs.getString(_kGoalPace) ?? AppSettings.defaults.goalPace,
       checkInWeek: prefs.getString(_kCheckInWeek) ?? '',
+      coachNote: prefs.getString(_kCoachNote) ?? '',
+      coachNoteWeek: prefs.getString(_kCoachNoteWeek) ?? '',
     );
   }
 
@@ -183,6 +195,8 @@ class SettingsRepository {
     await prefs.setString(_kTrainingDays, days.join(','));
     await prefs.setString(_kDeloadDismissed, settings.deloadDismissedWeek);
     await prefs.setString(_kCheckInWeek, settings.checkInWeek);
+    await prefs.setString(_kCoachNote, settings.coachNote);
+    await prefs.setString(_kCoachNoteWeek, settings.coachNoteWeek);
     await prefs.setString(_kLanguage, settings.language);
     await prefs.setString(_kVisionModels, settings.visionModels.trim());
     await prefs.setBool(_kAdaptive, settings.adaptiveEnabled);

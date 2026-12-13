@@ -34,6 +34,14 @@ class SettingsState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Stores the note generated for this week, so it is only asked for once.
+  Future<void> saveCoachNote(String note) async {
+    await save(settings.copyWith(
+      coachNote: note,
+      coachNoteWeek: mondayKey(DateTime.now()),
+    ));
+  }
+
   /// Records this week's check-in answer and moves both calorie goals for the
   /// week that follows. Called only from the check-in card, never on its own.
   Future<void> applyCheckIn(String answer) async {

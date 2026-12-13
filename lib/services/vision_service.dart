@@ -170,6 +170,35 @@ Food name: ${jsonEncode(foodName)}
     throw last ?? ScanException(ScanErrorKind.unknown);
   }
 
+  /// One plain text answer from the same model chain. Used for the weekly
+  /// coach note, so a week costs a single call.
+  Future<String> weeklyCoachNote({
+    required String prompt,
+    required String summary,
+  }) async {
+    if (apiKey.trim().isEmpty) {
+      throw ScanException(ScanErrorKind.noKey);
+    }
+    ScanException? last;
+    for (final model in models) {
+      try {
+        final text = await _generate(model, [
+          {'text': '$prompt\n\n$summary'}
+        ]);
+        final clean = text.trim();
+        if (clean.isEmpty) {
+          throw ScanException(ScanErrorKind.emptyResponse, model: model);
+        }
+        return clean;
+      } on ScanException catch (e) {
+        last = e;
+        if (e.kind == ScanErrorKind.modelNotFound) continue;
+        rethrow;
+      }
+    }
+    throw last ?? ScanException(ScanErrorKind.unknown);
+  }
+
   Future<MealEstimate> _callModel(String model, Uint8List imageBytes) async {
     final text = await _generate(model, [
       {'text': _prompt},

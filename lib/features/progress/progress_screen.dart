@@ -15,6 +15,7 @@ import '../../data/week_review.dart';
 import '../../data/date_utils.dart';
 import 'exercise_trend_card.dart';
 import 'photos_card.dart';
+import 'coach_note_card.dart';
 
 FlTitlesData _noTitles() => const FlTitlesData(
   topTitles: AxisTitles(),
@@ -50,6 +51,10 @@ class ProgressScreen extends StatelessWidget {
         const Padding(
           padding: EdgeInsets.only(bottom: Gap.m),
           child: _WeekReviewCard(),
+        ),
+        const Padding(
+          padding: EdgeInsets.only(bottom: Gap.m),
+          child: CoachNoteCard(),
         ),
         const AdaptiveCard(),
         Row(

@@ -98,6 +98,10 @@ class S {
   static String get streakCalendar => t('streakCalendar');
   static String get checkInTitle => t('checkInTitle');
   static String get weekReview => t('weekReview');
+  static String get coachNote => t('coachNote');
+  static String get coachGet => t('coachGet');
+  static String get coachNeedsKey => t('coachNeedsKey');
+  static String get coachFailed => t('coachFailed');
   static String get progressPhotos => t('progressPhotos');
   static String get progressPhotosHint => t('progressPhotosHint');
   static String get measurements => t('measurements');
@@ -352,6 +356,10 @@ class S {
   'streakCalendar': 'Streak calendar',
   'checkInTitle': 'How did last week feel?',
   'weekReview': 'This week',
+  'coachFailed': 'Could not get the note. Try again later.',
+  'coachNeedsKey': 'Add a Gemini key in Settings to get the note',
+  'coachGet': 'Get the weekly note',
+  'coachNote': 'Weekly coach note',
   'cm': 'cm',
   'noPhotosYet': 'No photos yet',
   'thigh': 'Thigh',
@@ -681,6 +689,10 @@ class S {
   'streakCalendar': 'تقويم الالتزام',
   'checkInTitle': 'الأسبوع اللي فات كان عامل إيه؟',
   'weekReview': 'الأسبوع ده',
+  'coachFailed': 'مقدرتش أجيب الملاحظة، جرب تاني بعدين',
+  'coachNeedsKey': 'ضيف مفتاح Gemini من الإعدادات',
+  'coachGet': 'هات ملاحظة الأسبوع',
+  'coachNote': 'ملاحظة المدرب الأسبوعية',
   'cm': 'سم',
   'noPhotosYet': 'لسه مفيش صور',
   'thigh': 'الفخذ',

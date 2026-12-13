@@ -13,6 +13,7 @@ import 'package:sahha/data/food_repository.dart';
 import 'package:sahha/data/gym_repository.dart';
 import 'package:sahha/data/progress_repository.dart';
 import 'package:sahha/data/models.dart';
+import 'package:sahha/data/week_review.dart';
 import 'package:sahha/data/settings_repository.dart';
 import 'package:sahha/data/weight_repository.dart';
 import 'package:sahha/features/gym/active_workout_screen.dart';
@@ -256,6 +257,14 @@ void main() {
           DayCalories(d(i), i == 2 ? 0 : 1800.0 + (i * 211) % 700),
       ]
       ..mealDays = {for (var i = 0; i < 28; i += 2) d(i)}
+      ..weekTotals = [
+        for (var i = 6; i >= 0; i--)
+          DayTotals(
+            date: d(i),
+            calories: i == 2 ? 300 : 1900 + (i * 97) % 500,
+            protein: i == 2 ? 12 : 130 + (i * 7) % 40,
+          ),
+      ]
       ..frequent = [
         FoodPer(
           key: 'koshari|gram',
