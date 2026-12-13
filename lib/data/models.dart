@@ -505,3 +505,13 @@ class ExpenditurePoint {
         weightSpanDays: (m['weight_span_days'] as int?) ?? 0,
       );
 }
+
+
+/// The set with the same number from a previous session of the same exercise,
+/// or null when that session had no such set. Used to open a new set already
+/// filled with the numbers the user is about to repeat, so he confirms instead
+/// of typing them again.
+WorkoutSet? previousSetAt(List<WorkoutSet>? previous, int index) {
+  if (previous == null || index < 0 || index >= previous.length) return null;
+  return previous[index];
+}

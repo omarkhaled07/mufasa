@@ -198,12 +198,17 @@ class GymState extends ChangeNotifier {
     final workoutId = await _repo.startWorkout(name: name, routineId: routineId);
     if (prefillFrom != null) {
       for (final item in prefillFrom) {
+        // Last session's numbers for this exercise, so the sets open filled in
+        // and he only confirms them. Same set number, never a guess.
+        final previous = await _repo.previousSetsFor(item.exerciseId);
         for (var i = 0; i < item.targetSets; i++) {
+          final from = previousSetAt(previous, i);
           await _repo.addSet(WorkoutSet(
             workoutId: workoutId,
             exerciseId: item.exerciseId,
             setIndex: i,
-            reps: item.targetReps,
+            reps: from?.reps ?? item.targetReps,
+            weightKg: from?.weightKg ?? 0,
           ));
         }
       }
@@ -215,10 +220,23 @@ class GymState extends ChangeNotifier {
     final workout = active;
     if (workout?.id == null) return;
     final count = setsFor(exerciseId).length;
+    // Copy the same set number from the most recent finished session for this
+    // exercise, so the row opens with the numbers he is about to repeat.
+    var previous = previousSets[exerciseId];
+    if (previous == null) {
+      final fetched = await _repo.previousSetsFor(exerciseId);
+      if (fetched.isNotEmpty) {
+        previous = fetched;
+        previousSets[exerciseId] = fetched;
+      }
+    }
+    final from = previousSetAt(previous, count);
     await _repo.addSet(WorkoutSet(
       workoutId: workout!.id!,
       exerciseId: exerciseId,
       setIndex: count,
+      weightKg: from?.weightKg ?? 0,
+      reps: from?.reps ?? 0,
     ));
     activeSets = await _repo.setsForWorkout(workout.id!);
     notifyListeners();
