@@ -29,7 +29,43 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        MethodChannel(messenger, "dev.sahha.sahha/rest").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "schedule" -> {
+                    val seconds = call.argument<Int>("seconds") ?: 0
+                    val title = call.argument<String>("title") ?: ""
+                    val body = call.argument<String>("body") ?: ""
+                    val channel = call.argument<String>("channel") ?: "Rest timer"
+                    ensureNotificationPermission()
+                    RestNotifier.schedule(this, seconds, title, body, channel)
+                    result.success(true)
+                }
+                "cancel" -> {
+                    RestNotifier.cancel(this)
+                    result.success(true)
+                }
+                "notifyNow" -> {
+                    val title = call.argument<String>("title") ?: ""
+                    val body = call.argument<String>("body") ?: ""
+                    val channel = call.argument<String>("channel") ?: "Rest timer"
+                    RestNotifier.cancel(this)
+                    RestNotifier.notify(this, title, body, channel)
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
         pendingAction = actionFromIntent(intent)
+    }
+
+    /// Android 13 and later need the user to allow notifications before any can
+    /// be posted, including the rest timer alert.
+    private fun ensureNotificationPermission() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return
+        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) return
+        requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 9001)
     }
 
     override fun onNewIntent(intent: Intent) {

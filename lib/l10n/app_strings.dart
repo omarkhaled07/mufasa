@@ -91,6 +91,9 @@ class S {
   static String get serving => t('serving');
   static String get exercises => t('exercises');
   static String get routines => t('routines');
+  static String get restDoneTitle => t('restDoneTitle');
+  static String get restDoneBody => t('restDoneBody');
+  static String get restChannel => t('restChannel');
   static String get history => t('history');
   static String get addExercise => t('addExercise');
   static String get exerciseNameEn => t('exerciseNameEn');
@@ -305,6 +308,9 @@ class S {
   'kgCol': 'kg',
   'repsCol': 'reps',
   'restTimer': 'Rest timer',
+  'restDoneTitle': 'Rest finished',
+  'restDoneBody': 'Time for the next set',
+  'restChannel': 'Rest timer',
   'start': 'Start',
   'stop': 'Stop',
   'restDone': 'Rest is over',
@@ -594,6 +600,9 @@ class S {
   'kgCol': 'كجم',
   'repsCol': 'عدد',
   'restTimer': 'عداد الراحة',
+  'restDoneTitle': 'خلصت الراحة',
+  'restDoneBody': 'وقت المجموعة الجديدة',
+  'restChannel': 'مؤقت الراحة',
   'start': 'ابدأ',
   'stop': 'وقف',
   'restDone': 'خلصت الراحة',

@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../l10n/app_strings.dart';
+import '../../services/rest_alert.dart';
 
 /// Simple countdown rest timer.
 class RestTimer extends StatefulWidget {
@@ -22,7 +24,16 @@ class RestTimerState extends State<RestTimer> {
 
   void startTimer([int? seconds]) {
     _timer?.cancel();
-    setState(() => _left = seconds ?? _preset);
+    final total = seconds ?? _preset;
+    setState(() => _left = total);
+    // Mirrored to an alarm so the alert still lands with the screen off or the
+    // app in the background.
+    RestAlert.schedule(
+      seconds: total,
+      title: S.restDoneTitle,
+      body: S.restDoneBody,
+      channelName: S.restChannel,
+    );
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted) return;
       if (_left <= 1) {
@@ -31,14 +42,27 @@ class RestTimerState extends State<RestTimer> {
           _left = 0;
           _timer = null;
         });
+        _alert();
       } else {
         setState(() => _left--);
       }
     });
   }
 
+  /// Sound and vibration at zero. Uses the same notification id as the alarm,
+  /// so if the alarm already fired this replaces it instead of stacking.
+  void _alert() {
+    RestAlert.fireNow(
+      title: S.restDoneTitle,
+      body: S.restDoneBody,
+      channelName: S.restChannel,
+    );
+    HapticFeedback.vibrate();
+  }
+
   void stopTimer() {
     _timer?.cancel();
+    RestAlert.cancel();
     setState(() {
       _timer = null;
       _left = 0;
@@ -72,17 +96,17 @@ class RestTimerState extends State<RestTimer> {
                 value: _preset,
                 items: [
                   for (final p in _presets)
-                    DropdownMenuItem(value: p, child: Text(_fmt(p)))
+                    DropdownMenuItem(value: p, child: Text(_fmt(p))),
                 ],
                 onChanged: (v) => setState(() => _preset = v ?? _preset),
               ),
             const SizedBox(width: 8),
             running
-                ? IconButton(
-                    icon: const Icon(Icons.stop), onPressed: stopTimer)
+                ? IconButton(icon: const Icon(Icons.stop), onPressed: stopTimer)
                 : IconButton(
                     icon: const Icon(Icons.play_arrow),
-                    onPressed: () => startTimer()),
+                    onPressed: () => startTimer(),
+                  ),
           ],
         ),
       ),

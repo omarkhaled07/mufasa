@@ -46,35 +46,50 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(Gap.l),
+      body: Column(
         children: [
-          ElapsedTimer(startedAt: workout.startedAt),
-          const SizedBox(height: Gap.m),
-          RestTimer(key: _timerKey),
-          if (gym.activeExerciseIds.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: Center(child: Text(S.noExercisesInWorkout)),
+          // Timers stay pinned here; only the exercise list scrolls, so the
+          // rest countdown is always in view.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Gap.l, Gap.l, Gap.l, 0),
+            child: Column(
+              children: [
+                ElapsedTimer(startedAt: workout.startedAt),
+                const SizedBox(height: Gap.m),
+                RestTimer(key: _timerKey),
+              ],
             ),
-          const SizedBox(height: Gap.m),
-          for (final id in gym.activeExerciseIds) ...[
-            _exerciseCard(gym, id),
-            const SizedBox(height: Gap.m),
-          ],
-          OutlinedButton.icon(
-            icon: const Icon(Icons.add),
-            label: Text(S.addToWorkout),
-            onPressed: _pickExercise,
           ),
-          const SizedBox(height: Gap.l),
-          FilledButton(
-            onPressed: () async {
-              final navigator = Navigator.of(context);
-              await gym.finishWorkout();
-              navigator.pop();
-            },
-            child: Text(S.finishWorkout),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(Gap.l),
+              children: [
+                if (gym.activeExerciseIds.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Center(child: Text(S.noExercisesInWorkout)),
+                  ),
+                const SizedBox(height: Gap.m),
+                for (final id in gym.activeExerciseIds) ...[
+                  _exerciseCard(gym, id),
+                  const SizedBox(height: Gap.m),
+                ],
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.add),
+                  label: Text(S.addToWorkout),
+                  onPressed: _pickExercise,
+                ),
+                const SizedBox(height: Gap.l),
+                FilledButton(
+                  onPressed: () async {
+                    final navigator = Navigator.of(context);
+                    await gym.finishWorkout();
+                    navigator.pop();
+                  },
+                  child: Text(S.finishWorkout),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -83,16 +98,20 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
 
   void _pickExercise() {
     final gym = context.read<GymState>();
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (pickContext) => Scaffold(
-        appBar: AppBar(title: Text(S.exercises)),
-        body: ExerciseLibraryScreen(onPick: (e) async {
-          final navigator = Navigator.of(pickContext);
-          await gym.addSetFor(e.id!);
-          navigator.pop();
-        }),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (pickContext) => Scaffold(
+          appBar: AppBar(title: Text(S.exercises)),
+          body: ExerciseLibraryScreen(
+            onPick: (e) async {
+              final navigator = Navigator.of(pickContext);
+              await gym.addSetFor(e.id!);
+              navigator.pop();
+            },
+          ),
+        ),
       ),
-    ));
+    );
   }
 
   String? _previousText(GymState gym, int exerciseId, int index) {
@@ -115,39 +134,49 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              Expanded(
-                child: InkWell(
-                  onTap: exercise == null
-                      ? null
-                      : () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: exercise == null
+                        ? null
+                        : () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
                               builder: (_) =>
-                                  ExerciseDetailScreen(exercise: exercise))),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: Gap.xs),
-                    child: Row(children: [
-                      Flexible(
-                        child: Text(
-                            exercise == null ? '' : exerciseName(exercise),
-                            style: Theme.of(context).textTheme.titleMedium),
+                                  ExerciseDetailScreen(exercise: exercise),
+                            ),
+                          ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: Gap.xs),
+                      child: Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              exercise == null ? '' : exerciseName(exercise),
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ),
+                          const SizedBox(width: Gap.xs),
+                          Icon(
+                            Icons.info_outline,
+                            size: 16,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: Gap.xs),
-                      Icon(Icons.info_outline,
-                          size: 16,
-                          color: Theme.of(context).colorScheme.primary),
-                    ]),
+                    ),
                   ),
                 ),
-              ),
-              if (gym.supersetGroupFor(exerciseId) != null)
-                Chip(
-                  avatar: const Icon(Icons.link, size: 16),
-                  label: Text(
-                      '${S.t('supersetLabel')} ${gym.supersetGroupFor(exerciseId)}'),
-                  visualDensity: VisualDensity.compact,
-                ),
-            ]),
+                if (gym.supersetGroupFor(exerciseId) != null)
+                  Chip(
+                    avatar: const Icon(Icons.link, size: 16),
+                    label: Text(
+                      '${S.t('supersetLabel')} ${gym.supersetGroupFor(exerciseId)}',
+                    ),
+                    visualDensity: VisualDensity.compact,
+                  ),
+              ],
+            ),
             const SizedBox(height: 8),
             for (var i = 0; i < sets.length; i++)
               SetRow(
