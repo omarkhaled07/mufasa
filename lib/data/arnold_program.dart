@@ -23,29 +23,139 @@ class ArnoldProgram {
 
   /// Exercises from his program that are not in the default library.
   static const List<Exercise> extraExercises = [
-    Exercise(nameEn: 'Neutral lat pulldown', nameAr: 'سحب ظهر محايد', muscleGroup: 'ظهر', equipment: 'cable'),
-    Exercise(nameEn: 'Wide grip T-bar row', nameAr: 'سحب تي بار قبضة واسعة', muscleGroup: 'ظهر', equipment: 'barbell'),
-    Exercise(nameEn: 'High to low cable row', nameAr: 'سحب كابل من عالي لواطي', muscleGroup: 'ظهر', equipment: 'cable'),
-    Exercise(nameEn: 'Wide grip seated row', nameAr: 'سحب جالس قبضة واسعة', muscleGroup: 'ظهر', equipment: 'cable'),
-    Exercise(nameEn: 'Unilateral seated row', nameAr: 'سحب جالس ذراع واحدة', muscleGroup: 'ظهر', equipment: 'cable'),
-    Exercise(nameEn: 'Machine chest fly', nameAr: 'تفتيح صدر جهاز', muscleGroup: 'صدر', equipment: 'machine'),
-    Exercise(nameEn: 'Incline chest press machine', nameAr: 'ضغط صدر مائل جهاز', muscleGroup: 'صدر', equipment: 'machine'),
-    Exercise(nameEn: 'Cable lateral raise', nameAr: 'رفع جانبي كابل', muscleGroup: 'كتف', equipment: 'cable'),
-    Exercise(nameEn: 'Dumbbell upright row', nameAr: 'سحب عمودي دامبل', muscleGroup: 'كتف', equipment: 'dumbbell'),
-    Exercise(nameEn: 'Cable overhead tricep extension', nameAr: 'ترايسبس كابل فوق الرأس', muscleGroup: 'ترايسبس', equipment: 'cable'),
-    Exercise(nameEn: 'Rope triceps pushdown', nameAr: 'ترايسبس حبل', muscleGroup: 'ترايسبس', equipment: 'cable'),
-    Exercise(nameEn: 'Incline cable bicep curl', nameAr: 'بايسبس كابل مائل', muscleGroup: 'بايسبس', equipment: 'cable'),
-    Exercise(nameEn: 'Incline dumbbell bicep curl', nameAr: 'بايسبس دامبل مائل', muscleGroup: 'بايسبس', equipment: 'dumbbell'),
-    Exercise(nameEn: 'Cable preacher curl', nameAr: 'بايسبس بريتشر كابل', muscleGroup: 'بايسبس', equipment: 'cable'),
-    Exercise(nameEn: 'Standing leg curl', nameAr: 'ثني رجل واقف', muscleGroup: 'رجل', equipment: 'machine'),
-    Exercise(nameEn: 'Seated leg curl', nameAr: 'ثني رجل جالس', muscleGroup: 'رجل', equipment: 'machine'),
-    Exercise(nameEn: 'Hip adduction', nameAr: 'ضم الفخذ', muscleGroup: 'رجل', equipment: 'machine'),
-    Exercise(nameEn: 'Dead bug', nameAr: 'ديد باج', muscleGroup: 'بطن', equipment: 'bodyweight'),
+    Exercise(
+      nameEn: 'Neutral lat pulldown',
+      nameAr: 'سحب ظهر محايد',
+      muscleGroup: 'ظهر',
+      equipment: 'cable',
+    ),
+    Exercise(
+      nameEn: 'Wide grip T-bar row',
+      nameAr: 'سحب تي بار قبضة واسعة',
+      muscleGroup: 'ظهر',
+      equipment: 'barbell',
+    ),
+    Exercise(
+      nameEn: 'High to low cable row',
+      nameAr: 'سحب كابل من عالي لواطي',
+      muscleGroup: 'ظهر',
+      equipment: 'cable',
+    ),
+    Exercise(
+      nameEn: 'Wide grip seated row',
+      nameAr: 'سحب جالس قبضة واسعة',
+      muscleGroup: 'ظهر',
+      equipment: 'cable',
+    ),
+    Exercise(
+      nameEn: 'Unilateral seated row',
+      nameAr: 'سحب جالس ذراع واحدة',
+      muscleGroup: 'ظهر',
+      equipment: 'cable',
+    ),
+    Exercise(
+      nameEn: 'Machine chest fly',
+      nameAr: 'تفتيح صدر جهاز',
+      muscleGroup: 'صدر',
+      equipment: 'machine',
+    ),
+    Exercise(
+      nameEn: 'Incline chest press machine',
+      nameAr: 'ضغط صدر مائل جهاز',
+      muscleGroup: 'صدر',
+      equipment: 'machine',
+    ),
+    Exercise(
+      nameEn: 'Cable lateral raise',
+      nameAr: 'رفع جانبي كابل',
+      muscleGroup: 'كتف',
+      equipment: 'cable',
+    ),
+    Exercise(
+      nameEn: 'Dumbbell upright row',
+      nameAr: 'سحب عمودي دامبل',
+      muscleGroup: 'كتف',
+      equipment: 'dumbbell',
+    ),
+    Exercise(
+      nameEn: 'Cable overhead tricep extension',
+      nameAr: 'ترايسبس كابل فوق الرأس',
+      muscleGroup: 'ترايسبس',
+      equipment: 'cable',
+    ),
+    Exercise(
+      nameEn: 'Rope triceps pushdown',
+      nameAr: 'ترايسبس حبل',
+      muscleGroup: 'ترايسبس',
+      equipment: 'cable',
+    ),
+    Exercise(
+      nameEn: 'Incline cable bicep curl',
+      nameAr: 'بايسبس كابل مائل',
+      muscleGroup: 'بايسبس',
+      equipment: 'cable',
+    ),
+    Exercise(
+      nameEn: 'Incline dumbbell bicep curl',
+      nameAr: 'بايسبس دامبل مائل',
+      muscleGroup: 'بايسبس',
+      equipment: 'dumbbell',
+    ),
+    Exercise(
+      nameEn: 'Cable preacher curl',
+      nameAr: 'بايسبس بريتشر كابل',
+      muscleGroup: 'بايسبس',
+      equipment: 'cable',
+    ),
+    Exercise(
+      nameEn: 'Standing leg curl',
+      nameAr: 'ثني رجل واقف',
+      muscleGroup: 'رجل',
+      equipment: 'machine',
+    ),
+    Exercise(
+      nameEn: 'Seated leg curl',
+      nameAr: 'ثني رجل جالس',
+      muscleGroup: 'رجل',
+      equipment: 'machine',
+    ),
+    Exercise(
+      nameEn: 'Hip adduction',
+      nameAr: 'ضم الفخذ',
+      muscleGroup: 'رجل',
+      equipment: 'machine',
+    ),
+    Exercise(
+      nameEn: 'Dead bug',
+      nameAr: 'ديد باج',
+      muscleGroup: 'بطن',
+      equipment: 'bodyweight',
+    ),
     // Warmup / mobility movements preloaded at the top of each Arnold day.
-    Exercise(nameEn: 'Light cardio warmup', nameAr: 'إحماء كارديو خفيف', muscleGroup: 'كارديو', equipment: 'bodyweight'),
-    Exercise(nameEn: 'Arm circles', nameAr: 'دواير بالدراع', muscleGroup: 'جسم كامل', equipment: 'bodyweight'),
-    Exercise(nameEn: 'Leg swings', nameAr: 'تأرجح الرجل', muscleGroup: 'جسم كامل', equipment: 'bodyweight'),
-    Exercise(nameEn: 'Cat-cow stretch', nameAr: 'تمدد القطة والبقرة', muscleGroup: 'جسم كامل', equipment: 'bodyweight'),
+    Exercise(
+      nameEn: 'Light cardio warmup',
+      nameAr: 'إحماء كارديو خفيف',
+      muscleGroup: 'كارديو',
+      equipment: 'bodyweight',
+    ),
+    Exercise(
+      nameEn: 'Arm circles',
+      nameAr: 'دواير بالدراع',
+      muscleGroup: 'جسم كامل',
+      equipment: 'bodyweight',
+    ),
+    Exercise(
+      nameEn: 'Leg swings',
+      nameAr: 'تأرجح الرجل',
+      muscleGroup: 'جسم كامل',
+      equipment: 'bodyweight',
+    ),
+    Exercise(
+      nameEn: 'Cat-cow stretch',
+      nameAr: 'تمدد القطة والبقرة',
+      muscleGroup: 'جسم كامل',
+      equipment: 'bodyweight',
+    ),
   ];
 
   static const List<SeedRoutine> routines = [
@@ -133,15 +243,23 @@ class ArnoldProgram {
 }
 
 class SeedRoutine {
-  const SeedRoutine({required this.nameEn, required this.nameAr, required this.items});
+  const SeedRoutine({
+    required this.nameEn,
+    required this.nameAr,
+    required this.items,
+  });
   final String nameEn;
   final String nameAr;
   final List<SeedRoutineItem> items;
 }
 
 class SeedRoutineItem {
-  const SeedRoutineItem(this.exerciseEn, this.sets, this.reps,
-      {this.supersetGroup});
+  const SeedRoutineItem(
+    this.exerciseEn,
+    this.sets,
+    this.reps, {
+    this.supersetGroup,
+  });
   final String exerciseEn;
   final int sets;
   final int reps;

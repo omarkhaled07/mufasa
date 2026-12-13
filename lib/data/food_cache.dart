@@ -40,7 +40,8 @@ class FoodPer {
 
   /// Values for [qty] of [unit].
   ({double calories, double protein, double carbs, double fat}) scaled(
-      double qty) {
+    double qty,
+  ) {
     final f = qty / unit.base;
     return (
       calories: calories * f,
@@ -86,19 +87,19 @@ class FoodPer {
   }
 
   factory FoodPer.fromMap(Map<String, Object?> m) => FoodPer(
-        id: m['id'] as int?,
-        key: m['key'] as String,
-        name: m['name'] as String,
-        calories: (m['calories'] as num).toDouble(),
-        protein: (m['protein'] as num).toDouble(),
-        carbs: (m['carbs'] as num).toDouble(),
-        fat: (m['fat'] as num).toDouble(),
-        unit: FoodUnit.fromKey(m['unit'] as String?),
-        gramsPerUnit: (m['grams_per_unit'] as num?)?.toDouble(),
-        source: (m['source'] as String?) ?? 'ai',
-        isSaved: (m['is_saved'] as int? ?? 0) == 1,
-        useCount: (m['use_count'] as int?) ?? 0,
-      );
+    id: m['id'] as int?,
+    key: m['key'] as String,
+    name: m['name'] as String,
+    calories: (m['calories'] as num).toDouble(),
+    protein: (m['protein'] as num).toDouble(),
+    carbs: (m['carbs'] as num).toDouble(),
+    fat: (m['fat'] as num).toDouble(),
+    unit: FoodUnit.fromKey(m['unit'] as String?),
+    gramsPerUnit: (m['grams_per_unit'] as num?)?.toDouble(),
+    source: (m['source'] as String?) ?? 'ai',
+    isSaved: (m['is_saved'] as int? ?? 0) == 1,
+    useCount: (m['use_count'] as int?) ?? 0,
+  );
 }
 
 /// Local cache of looked-up foods plus the user's "my foods" list.
@@ -124,8 +125,11 @@ class FoodCache {
     if (normalize(name).isEmpty) return null;
     final key = keyFor(name, unit);
     final database = await DatabaseHelper.instance.db;
-    final rows =
-        await database.query('foods', where: 'key = ?', whereArgs: [key]);
+    final rows = await database.query(
+      'foods',
+      where: 'key = ?',
+      whereArgs: [key],
+    );
     return rows.isEmpty ? null : FoodPer.fromMap(rows.first);
   }
 
@@ -133,8 +137,11 @@ class FoodCache {
   Future<FoodPer?> byKey(String key) async {
     if (key.isEmpty) return null;
     final database = await DatabaseHelper.instance.db;
-    final rows =
-        await database.query('foods', where: 'key = ?', whereArgs: [key]);
+    final rows = await database.query(
+      'foods',
+      where: 'key = ?',
+      whereArgs: [key],
+    );
     return rows.isEmpty ? null : FoodPer.fromMap(rows.first);
   }
 
@@ -143,8 +150,11 @@ class FoodCache {
   Future<void> put(FoodPer food) async {
     if (food.key.isEmpty || food.key.startsWith('|')) return;
     final database = await DatabaseHelper.instance.db;
-    final existing =
-        await database.query('foods', where: 'key = ?', whereArgs: [food.key]);
+    final existing = await database.query(
+      'foods',
+      where: 'key = ?',
+      whereArgs: [food.key],
+    );
     final now = DateTime.now().toIso8601String();
     final values = {
       'key': food.key,
@@ -167,46 +177,57 @@ class FoodCache {
     } else {
       final old = FoodPer.fromMap(existing.first);
       await database.update(
-          'foods',
-          {
-            ...values,
-            'is_saved': (food.isSaved || old.isSaved) ? 1 : 0,
-            'use_count': old.useCount + 1,
-          },
-          where: 'id = ?',
-          whereArgs: [old.id]);
+        'foods',
+        {
+          ...values,
+          'is_saved': (food.isSaved || old.isSaved) ? 1 : 0,
+          'use_count': old.useCount + 1,
+        },
+        where: 'id = ?',
+        whereArgs: [old.id],
+      );
     }
   }
 
   Future<void> touch(int id) async {
     final database = await DatabaseHelper.instance.db;
     await database.rawUpdate(
-        'UPDATE foods SET use_count = use_count + 1, last_used = ? WHERE id = ?',
-        [DateTime.now().toIso8601String(), id]);
+      'UPDATE foods SET use_count = use_count + 1, last_used = ? WHERE id = ?',
+      [DateTime.now().toIso8601String(), id],
+    );
   }
 
   /// The foods he actually logs, most used first. This is the whole cache by
   /// use count, not just the ones he starred.
   Future<List<FoodPer>> frequent({int limit = 8}) async {
     final database = await DatabaseHelper.instance.db;
-    final rows = await database.query('foods',
-        where: 'use_count > 0',
-        orderBy: 'use_count DESC, last_used DESC',
-        limit: limit);
+    final rows = await database.query(
+      'foods',
+      where: 'use_count > 0',
+      orderBy: 'use_count DESC, last_used DESC',
+      limit: limit,
+    );
     return rows.map(FoodPer.fromMap).toList();
   }
 
   Future<List<FoodPer>> saved() async {
     final database = await DatabaseHelper.instance.db;
-    final rows = await database.query('foods',
-        where: 'is_saved = 1', orderBy: 'use_count DESC, last_used DESC');
+    final rows = await database.query(
+      'foods',
+      where: 'is_saved = 1',
+      orderBy: 'use_count DESC, last_used DESC',
+    );
     return rows.map(FoodPer.fromMap).toList();
   }
 
   Future<void> setSaved(int id, bool saved) async {
     final database = await DatabaseHelper.instance.db;
-    await database.update('foods', {'is_saved': saved ? 1 : 0},
-        where: 'id = ?', whereArgs: [id]);
+    await database.update(
+      'foods',
+      {'is_saved': saved ? 1 : 0},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   /// Removes a food from "my foods". Pure estimates are dropped from the cache
@@ -226,16 +247,23 @@ class FoodCache {
     final key = normalize(name);
     if (key.isEmpty) return null;
     final database = await DatabaseHelper.instance.db;
-    final rows = await database
-        .query('food_prefs', where: 'name_key = ?', whereArgs: [key]);
-    return rows.isEmpty ? null : FoodUnit.fromKey(rows.first['unit'] as String?);
+    final rows = await database.query(
+      'food_prefs',
+      where: 'name_key = ?',
+      whereArgs: [key],
+    );
+    return rows.isEmpty
+        ? null
+        : FoodUnit.fromKey(rows.first['unit'] as String?);
   }
 
   Future<void> setPreferredUnit(String name, FoodUnit unit) async {
     final key = normalize(name);
     if (key.isEmpty) return;
     final database = await DatabaseHelper.instance.db;
-    await database.insert('food_prefs', {'name_key': key, 'unit': unit.key},
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    await database.insert('food_prefs', {
+      'name_key': key,
+      'unit': unit.key,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 }

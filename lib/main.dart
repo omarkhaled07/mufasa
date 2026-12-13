@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'data/food_repository.dart';
 import 'data/gym_repository.dart';
+import 'data/progress_repository.dart';
 import 'data/settings_repository.dart';
 import 'data/weight_repository.dart';
 import 'features/home/home_shell.dart';
@@ -41,6 +42,8 @@ class MufasaApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => GymState(GymRepository())..load()),
         ChangeNotifierProvider(
             create: (_) => WeightState(WeightRepository())..load()),
+        ChangeNotifierProvider(
+            create: (_) => ProgressState(ProgressRepository())..load()),
         ChangeNotifierProvider(
           create: (ctx) => AdaptiveState(ctx.read<SettingsState>())
             ..boot(),

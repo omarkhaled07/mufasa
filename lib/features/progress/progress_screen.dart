@@ -3,15 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_strings.dart';
+import '../../services/progress_photos.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
 import 'adaptive_card.dart';
 import 'streak_calendar.dart';
 import '../../data/checkin.dart';
+import '../../data/progress_repository.dart';
 import '../../data/week_review.dart';
 import '../../data/date_utils.dart';
 import 'exercise_trend_card.dart';
+import 'photos_card.dart';
 
 FlTitlesData _noTitles() => const FlTitlesData(
   topTitles: AxisTitles(),
@@ -28,6 +31,7 @@ class ProgressScreen extends StatelessWidget {
     final food = context.watch<FoodState>();
     final gym = context.watch<GymState>();
     final weights = context.watch<WeightState>();
+    final progress = Provider.of<ProgressState?>(context);
     final settings = context.watch<SettingsState>().settings;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -195,6 +199,34 @@ class ProgressScreen extends StatelessWidget {
                     ),
                   ),
           ),
+        ),
+        const SizedBox(height: Gap.l),
+        PhotosCard(
+          photos: progress?.photos ?? const [],
+          measurements: progress?.measurements ?? const [],
+          onAddPhoto: progress == null
+              ? null
+              : (source) async {
+                  final path = await ProgressPhotos.capture(source);
+                  if (path == null) return;
+                  final now = DateTime.now();
+                  await progress.addPhoto(
+                    ProgressPhoto(
+                      date:
+                          '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
+                      path: path,
+                    ),
+                  );
+                },
+          onDeletePhoto: progress == null
+              ? null
+              : (photo) async {
+                  await progress.deletePhoto(photo);
+                  await ProgressPhotos.delete(photo.path);
+                },
+          onAddMeasurement: progress == null
+              ? null
+              : (m) => progress.addMeasurement(m),
         ),
         SectionHeader(S.t('bodyWeight')),
         SectionCard(child: _WeightCard(state: weights)),

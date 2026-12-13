@@ -7,8 +7,7 @@ class AdaptiveRepository {
 
   Future<ExpenditurePoint?> latest() async {
     final database = await DatabaseHelper.instance.db;
-    final rows =
-        await database.query(_table, orderBy: 'date DESC', limit: 1);
+    final rows = await database.query(_table, orderBy: 'date DESC', limit: 1);
     if (rows.isEmpty) return null;
     return ExpenditurePoint.fromMap(rows.first);
   }
@@ -16,8 +15,11 @@ class AdaptiveRepository {
   /// Newest first.
   Future<List<ExpenditurePoint>> history({int limit = 26}) async {
     final database = await DatabaseHelper.instance.db;
-    final rows =
-        await database.query(_table, orderBy: 'date DESC', limit: limit);
+    final rows = await database.query(
+      _table,
+      orderBy: 'date DESC',
+      limit: limit,
+    );
     return rows.map(ExpenditurePoint.fromMap).toList();
   }
 

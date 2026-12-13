@@ -21,17 +21,18 @@ class ExerciseInfo {
   final List<String> instructions;
   final int images;
 
-  List<String> get imagePaths =>
-      [for (var i = 0; i < images; i++) 'assets/exercises/${id}_$i.jpg'];
+  List<String> get imagePaths => [
+    for (var i = 0; i < images; i++) 'assets/exercises/${id}_$i.jpg',
+  ];
 
   factory ExerciseInfo.fromJson(Map<String, dynamic> j) => ExerciseInfo(
-        id: j['id'] as String,
-        primary: List<String>.from(j['primary'] as List),
-        secondary: List<String>.from(j['secondary'] as List),
-        level: (j['level'] as String?) ?? '',
-        instructions: List<String>.from(j['instructions'] as List),
-        images: (j['images'] as num).toInt(),
-      );
+    id: j['id'] as String,
+    primary: List<String>.from(j['primary'] as List),
+    secondary: List<String>.from(j['secondary'] as List),
+    level: (j['level'] as String?) ?? '',
+    instructions: List<String>.from(j['instructions'] as List),
+    images: (j['images'] as num).toInt(),
+  );
 }
 
 class ExerciseGuide {

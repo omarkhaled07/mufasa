@@ -11,6 +11,7 @@ import 'package:sahha/data/adaptive_calories.dart';
 import 'package:sahha/data/date_utils.dart';
 import 'package:sahha/data/food_repository.dart';
 import 'package:sahha/data/gym_repository.dart';
+import 'package:sahha/data/progress_repository.dart';
 import 'package:sahha/data/models.dart';
 import 'package:sahha/data/settings_repository.dart';
 import 'package:sahha/data/weight_repository.dart';
@@ -139,6 +140,24 @@ void main() {
       weightSpanDays: 19,
     );
 
+  /// Progress photos and measurements for the shots, without a database.
+  ProgressState previewProgress() {
+    final state = ProgressState(ProgressRepository());
+    state.photos = [
+      ProgressPhoto(date: '2026-12-06', path: 'assets/exercises/Pushups_0.jpg'),
+      ProgressPhoto(date: '2026-11-29', path: 'assets/exercises/Pushups_0.jpg'),
+      ProgressPhoto(date: '2026-11-22', path: 'assets/exercises/Pushups_0.jpg'),
+    ];
+    state.measurements = [
+      Measurement(
+          date: '2026-12-13', waist: 82.5, chest: 101, arm: 36.5, thigh: 57),
+      Measurement(
+          date: '2026-12-06', waist: 84, chest: 101.5, arm: 36, thigh: 57.5),
+    ];
+    state.loading = false;
+    return state;
+  }
+
   Widget app(
     String lang,
     Brightness b,
@@ -159,6 +178,7 @@ void main() {
         ChangeNotifierProvider.value(
           value: adaptive ?? readyAdaptive(settings),
         ),
+        ChangeNotifierProvider<ProgressState>.value(value: previewProgress()),
       ],
       child: RepaintBoundary(
         key: const ValueKey('shot'),
@@ -397,6 +417,10 @@ void main() {
     await shoot(tester, '${tag}_gym_history');
     await tester.tap(find.text(S.navProgress));
     await shoot(tester, '${tag}_progress');
+    await tester.scrollUntilVisible(find.text(S.progressPhotos), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    await shoot(tester, '${tag}_progress_bottom');
 
     await tester.pumpWidget(
       app(

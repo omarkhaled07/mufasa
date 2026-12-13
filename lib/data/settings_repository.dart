@@ -88,23 +88,22 @@ class AppSettings {
     bool? adaptiveEnabled,
     String? goalMode,
     String? goalPace,
-  }) =>
-      AppSettings(
-        geminiApiKey: geminiApiKey ?? this.geminiApiKey,
-        calorieGoal: calorieGoal ?? this.calorieGoal,
-        proteinGoal: proteinGoal ?? this.proteinGoal,
-        carbsGoal: carbsGoal ?? this.carbsGoal,
-        fatGoal: fatGoal ?? this.fatGoal,
-        restCalorieGoal: restCalorieGoal ?? this.restCalorieGoal,
-        trainingDays: trainingDays ?? this.trainingDays,
-        deloadDismissedWeek: deloadDismissedWeek ?? this.deloadDismissedWeek,
-        language: language ?? this.language,
-        visionModels: visionModels ?? this.visionModels,
-        checkInWeek: checkInWeek ?? this.checkInWeek,
-        adaptiveEnabled: adaptiveEnabled ?? this.adaptiveEnabled,
-        goalMode: goalMode ?? this.goalMode,
-        goalPace: goalPace ?? this.goalPace,
-      );
+  }) => AppSettings(
+    geminiApiKey: geminiApiKey ?? this.geminiApiKey,
+    calorieGoal: calorieGoal ?? this.calorieGoal,
+    proteinGoal: proteinGoal ?? this.proteinGoal,
+    carbsGoal: carbsGoal ?? this.carbsGoal,
+    fatGoal: fatGoal ?? this.fatGoal,
+    restCalorieGoal: restCalorieGoal ?? this.restCalorieGoal,
+    trainingDays: trainingDays ?? this.trainingDays,
+    deloadDismissedWeek: deloadDismissedWeek ?? this.deloadDismissedWeek,
+    language: language ?? this.language,
+    visionModels: visionModels ?? this.visionModels,
+    checkInWeek: checkInWeek ?? this.checkInWeek,
+    adaptiveEnabled: adaptiveEnabled ?? this.adaptiveEnabled,
+    goalMode: goalMode ?? this.goalMode,
+    goalPace: goalPace ?? this.goalPace,
+  );
 
   bool get hasApiKey => geminiApiKey.trim().isNotEmpty;
 }
@@ -151,19 +150,21 @@ class SettingsRepository {
         .toSet();
     return AppSettings(
       geminiApiKey: stored.isNotEmpty ? stored : _envApiKey,
-      calorieGoal: prefs.getDouble(_kCalories) ?? AppSettings.defaults.calorieGoal,
-      proteinGoal: prefs.getDouble(_kProtein) ?? AppSettings.defaults.proteinGoal,
+      calorieGoal:
+          prefs.getDouble(_kCalories) ?? AppSettings.defaults.calorieGoal,
+      proteinGoal:
+          prefs.getDouble(_kProtein) ?? AppSettings.defaults.proteinGoal,
       carbsGoal: prefs.getDouble(_kCarbs) ?? AppSettings.defaults.carbsGoal,
       fatGoal: prefs.getDouble(_kFat) ?? AppSettings.defaults.fatGoal,
-      restCalorieGoal: prefs.getDouble(_kRestCalories) ??
+      restCalorieGoal:
+          prefs.getDouble(_kRestCalories) ??
           AppSettings.defaults.restCalorieGoal,
-      trainingDays:
-          days.isEmpty ? AppSettings.defaults.trainingDays : days,
+      trainingDays: days.isEmpty ? AppSettings.defaults.trainingDays : days,
       deloadDismissedWeek: prefs.getString(_kDeloadDismissed) ?? '',
       language: prefs.getString(_kLanguage) ?? deviceLanguage(),
       visionModels: prefs.getString(_kVisionModels) ?? '',
-      adaptiveEnabled: prefs.getBool(_kAdaptive) ??
-          AppSettings.defaults.adaptiveEnabled,
+      adaptiveEnabled:
+          prefs.getBool(_kAdaptive) ?? AppSettings.defaults.adaptiveEnabled,
       goalMode: prefs.getString(_kGoalMode) ?? AppSettings.defaults.goalMode,
       goalPace: prefs.getString(_kGoalPace) ?? AppSettings.defaults.goalPace,
       checkInWeek: prefs.getString(_kCheckInWeek) ?? '',

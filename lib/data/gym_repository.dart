@@ -29,17 +29,22 @@ class GymRepository {
   /// True when another exercise already has this English or Arabic name.
   Future<bool> nameTaken(String nameEn, String nameAr, {int? excludeId}) async {
     final database = await DatabaseHelper.instance.db;
-    final rows = await database.query('exercises',
-        columns: ['id'],
-        where: '(LOWER(name_en) = ? OR name_ar = ?) AND id != ?',
-        whereArgs: [nameEn.toLowerCase(), nameAr, excludeId ?? -1]);
+    final rows = await database.query(
+      'exercises',
+      columns: ['id'],
+      where: '(LOWER(name_en) = ? OR name_ar = ?) AND id != ?',
+      whereArgs: [nameEn.toLowerCase(), nameAr, excludeId ?? -1],
+    );
     return rows.isNotEmpty;
   }
 
   Future<Exercise?> exerciseById(int id) async {
     final database = await DatabaseHelper.instance.db;
-    final rows =
-        await database.query('exercises', where: 'id = ?', whereArgs: [id]);
+    final rows = await database.query(
+      'exercises',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
     if (rows.isEmpty) return null;
     return Exercise.fromMap(rows.first);
   }
@@ -67,11 +72,12 @@ class GymRepository {
         .map((m) => RoutineExercise.fromMap(m, exercise: Exercise.fromMap(m)))
         .toList();
     return Routine(
-        id: routine.id,
-        name: routine.name,
-        nameAr: routine.nameAr,
-        createdAt: routine.createdAt,
-        items: items);
+      id: routine.id,
+      name: routine.name,
+      nameAr: routine.nameAr,
+      createdAt: routine.createdAt,
+      items: items,
+    );
   }
 
   Future<int> createRoutine(String name, List<RoutineExercise> items) async {
@@ -92,8 +98,11 @@ class GymRepository {
 
   Future<void> deleteRoutine(int id) async {
     final database = await DatabaseHelper.instance.db;
-    await database
-        .delete('routine_exercises', where: 'routine_id = ?', whereArgs: [id]);
+    await database.delete(
+      'routine_exercises',
+      where: 'routine_id = ?',
+      whereArgs: [id],
+    );
     await database.delete('routines', where: 'id = ?', whereArgs: [id]);
   }
 
@@ -113,32 +122,44 @@ class GymRepository {
   /// The single in-progress workout, if any (only one at a time is allowed).
   Future<Workout?> activeWorkout() async {
     final database = await DatabaseHelper.instance.db;
-    final rows = await database.query('workouts',
-        where: 'finished_at IS NULL', orderBy: 'started_at DESC', limit: 1);
+    final rows = await database.query(
+      'workouts',
+      where: 'finished_at IS NULL',
+      orderBy: 'started_at DESC',
+      limit: 1,
+    );
     if (rows.isEmpty) return null;
     return Workout.fromMap(rows.first);
   }
 
   Future<void> finishWorkout(int id) async {
     final database = await DatabaseHelper.instance.db;
-    await database.update('workouts',
-        {'finished_at': DateTime.now().toIso8601String()},
-        where: 'id = ?', whereArgs: [id]);
+    await database.update(
+      'workouts',
+      {'finished_at': DateTime.now().toIso8601String()},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<void> deleteWorkout(int id) async {
     final database = await DatabaseHelper.instance.db;
-    await database
-        .delete('workout_sets', where: 'workout_id = ?', whereArgs: [id]);
+    await database.delete(
+      'workout_sets',
+      where: 'workout_id = ?',
+      whereArgs: [id],
+    );
     await database.delete('workouts', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<List<Workout>> finishedWorkouts({int limit = 100}) async {
     final database = await DatabaseHelper.instance.db;
-    final rows = await database.query('workouts',
-        where: 'finished_at IS NOT NULL',
-        orderBy: 'finished_at DESC',
-        limit: limit);
+    final rows = await database.query(
+      'workouts',
+      where: 'finished_at IS NOT NULL',
+      orderBy: 'finished_at DESC',
+      limit: limit,
+    );
     return rows.map(Workout.fromMap).toList();
   }
 
@@ -150,7 +171,8 @@ class GymRepository {
   Future<int> finishedWorkoutCount() async {
     final database = await DatabaseHelper.instance.db;
     final rows = await database.rawQuery(
-        'SELECT COUNT(*) AS c FROM workouts WHERE finished_at IS NOT NULL');
+      'SELECT COUNT(*) AS c FROM workouts WHERE finished_at IS NOT NULL',
+    );
     return (rows.first['c'] as int?) ?? 0;
   }
 
@@ -162,8 +184,12 @@ class GymRepository {
 
   Future<void> updateSet(WorkoutSet set) async {
     final database = await DatabaseHelper.instance.db;
-    await database.update('workout_sets', set.toMap()..remove('id'),
-        where: 'id = ?', whereArgs: [set.id]);
+    await database.update(
+      'workout_sets',
+      set.toMap()..remove('id'),
+      where: 'id = ?',
+      whereArgs: [set.id],
+    );
   }
 
   Future<void> deleteSet(int id) async {
@@ -211,18 +237,27 @@ class GymRepository {
   // Exercise editing -------------------------------------------------------
   Future<void> updateExercise(Exercise exercise) async {
     final database = await DatabaseHelper.instance.db;
-    await database.update('exercises', exercise.toMap()..remove('id'),
-        where: 'id = ?', whereArgs: [exercise.id]);
+    await database.update(
+      'exercises',
+      exercise.toMap()..remove('id'),
+      where: 'id = ?',
+      whereArgs: [exercise.id],
+    );
   }
 
   /// Deletes a custom exercise. Refuses when the exercise is already used by a
   /// routine or a logged workout, so history is never orphaned.
   Future<void> deleteExercise(int id) async {
     final database = await DatabaseHelper.instance.db;
-    final used = Sqflite.firstIntValue(await database.rawQuery(
-        'SELECT (SELECT COUNT(*) FROM routine_exercises WHERE exercise_id = ?) '
-        '+ (SELECT COUNT(*) FROM workout_sets WHERE exercise_id = ?)',
-        [id, id])) ?? 0;
+    final used =
+        Sqflite.firstIntValue(
+          await database.rawQuery(
+            'SELECT (SELECT COUNT(*) FROM routine_exercises WHERE exercise_id = ?) '
+            '+ (SELECT COUNT(*) FROM workout_sets WHERE exercise_id = ?)',
+            [id, id],
+          ),
+        ) ??
+        0;
     if (used > 0) {
       throw StateError('exercise-in-use');
     }
@@ -232,21 +267,30 @@ class GymRepository {
   // Single workouts --------------------------------------------------------
   Future<Workout?> workoutById(int id) async {
     final database = await DatabaseHelper.instance.db;
-    final rows =
-        await database.query('workouts', where: 'id = ?', whereArgs: [id]);
+    final rows = await database.query(
+      'workouts',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
     if (rows.isEmpty) return null;
     return Workout.fromMap(rows.first);
   }
 
   Future<void> updateWorkout(Workout workout) async {
     final database = await DatabaseHelper.instance.db;
-    await database.update('workouts', workout.toMap()..remove('id'),
-        where: 'id = ?', whereArgs: [workout.id]);
+    await database.update(
+      'workouts',
+      workout.toMap()..remove('id'),
+      where: 'id = ?',
+      whereArgs: [workout.id],
+    );
   }
 
   /// Every set of one exercise across finished workouts, newest first.
-  Future<List<ExerciseSession>> sessionsForExercise(int exerciseId,
-      {int limit = 20}) async {
+  Future<List<ExerciseSession>> sessionsForExercise(
+    int exerciseId, {
+    int limit = 20,
+  }) async {
     final database = await DatabaseHelper.instance.db;
     final rows = await database.rawQuery(
       'SELECT ws.*, w.date AS w_date, w.started_at AS w_started, '
@@ -266,12 +310,14 @@ class GymRepository {
         sessions.last.sets.add(set);
       } else {
         if (sessions.length >= limit) break;
-        sessions.add(ExerciseSession(
-          workoutId: workoutId,
-          date: row['w_date'] as String,
-          startedAt: row['w_started'] as String,
-          sets: [set],
-        ));
+        sessions.add(
+          ExerciseSession(
+            workoutId: workoutId,
+            date: row['w_date'] as String,
+            startedAt: row['w_started'] as String,
+            sets: [set],
+          ),
+        );
       }
     }
     return sessions;
@@ -303,19 +349,32 @@ class GymRepository {
   // Routines ---------------------------------------------------------------
   Future<Routine?> routineById(int id) async {
     final database = await DatabaseHelper.instance.db;
-    final rows =
-        await database.query('routines', where: 'id = ?', whereArgs: [id]);
+    final rows = await database.query(
+      'routines',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
     if (rows.isEmpty) return null;
     return _routineWithItems(Routine.fromMap(rows.first));
   }
 
   Future<void> updateRoutine(
-      int id, String name, List<RoutineExercise> items) async {
+    int id,
+    String name,
+    List<RoutineExercise> items,
+  ) async {
     final database = await DatabaseHelper.instance.db;
-    await database.update('routines', {'name': name},
-        where: 'id = ?', whereArgs: [id]);
-    await database.delete('routine_exercises',
-        where: 'routine_id = ?', whereArgs: [id]);
+    await database.update(
+      'routines',
+      {'name': name},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    await database.delete(
+      'routine_exercises',
+      where: 'routine_id = ?',
+      whereArgs: [id],
+    );
     for (var i = 0; i < items.length; i++) {
       final map = items[i].toMap()
         ..remove('id')
@@ -363,8 +422,7 @@ class GymRepository {
       [cutoff],
     );
     return {
-      for (final r in rows)
-        r['grp'] as String: (r['c'] as num?)?.toInt() ?? 0
+      for (final r in rows) r['grp'] as String: (r['c'] as num?)?.toInt() ?? 0,
     };
   }
 
@@ -397,7 +455,8 @@ class GymRepository {
   Future<int> consecutiveTrainingWeeks() async {
     final database = await DatabaseHelper.instance.db;
     final rows = await database.rawQuery(
-        'SELECT DISTINCT date FROM workouts WHERE finished_at IS NOT NULL');
+      'SELECT DISTINCT date FROM workouts WHERE finished_at IS NOT NULL',
+    );
     final weekStarts = <String>{};
     for (final r in rows) {
       final date = DateTime.tryParse(r['date'] as String? ?? '');
@@ -425,5 +484,4 @@ class GymRepository {
     }
     return count;
   }
-
 }

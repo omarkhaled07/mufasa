@@ -9,7 +9,7 @@ class DatabaseHelper {
   DatabaseHelper._();
   static final DatabaseHelper instance = DatabaseHelper._();
 
-  static const int _version = 7;
+  static const int _version = 8;
 
   static Database? _db;
 
@@ -39,7 +39,8 @@ class DatabaseHelper {
           )
         ''');
         await database.execute(
-            'CREATE INDEX idx_meal_date ON meal_entries(date)');
+          'CREATE INDEX idx_meal_date ON meal_entries(date)',
+        );
         await database.execute('''
           CREATE TABLE exercises(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -97,14 +98,34 @@ class DatabaseHelper {
           )
         ''');
         await database.execute(
-            'CREATE INDEX idx_sets_workout ON workout_sets(workout_id)');
+          'CREATE INDEX idx_sets_workout ON workout_sets(workout_id)',
+        );
         await database.execute(
-            'CREATE INDEX idx_sets_exercise ON workout_sets(exercise_id)');
+          'CREATE INDEX idx_sets_exercise ON workout_sets(exercise_id)',
+        );
         await database.execute('''
           CREATE TABLE body_weights(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             date TEXT NOT NULL UNIQUE,
             kg REAL NOT NULL
+          )
+        ''');
+        await database.execute('''
+          CREATE TABLE IF NOT EXISTS progress_photos(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            date TEXT NOT NULL,
+            path TEXT NOT NULL,
+            note TEXT NOT NULL DEFAULT ''
+          )
+        ''');
+        await database.execute('''
+          CREATE TABLE IF NOT EXISTS measurements(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            date TEXT NOT NULL,
+            waist REAL,
+            chest REAL,
+            arm REAL,
+            thigh REAL
           )
         ''');
         await database.execute('''
@@ -148,6 +169,26 @@ class DatabaseHelper {
         await _seedRoutines(database);
       },
       onUpgrade: (database, oldVersion, newVersion) async {
+        if (oldVersion < 8) {
+          await database.execute('''
+            CREATE TABLE IF NOT EXISTS progress_photos(
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              date TEXT NOT NULL,
+              path TEXT NOT NULL,
+              note TEXT NOT NULL DEFAULT ''
+            )
+          ''');
+          await database.execute('''
+            CREATE TABLE IF NOT EXISTS measurements(
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              date TEXT NOT NULL,
+              waist REAL,
+              chest REAL,
+              arm REAL,
+              thigh REAL
+            )
+          ''');
+        }
         if (oldVersion < 7) {
           await database.execute('''
             CREATE TABLE IF NOT EXISTS expenditure_log(
@@ -207,32 +248,38 @@ class DatabaseHelper {
           await add('notes', "notes TEXT NOT NULL DEFAULT ''");
           // Built-in exercises remember their original name from now on.
           await database.execute(
-              'UPDATE exercises SET seed_key = name_en WHERE is_custom = 0 AND seed_key IS NULL');
+            'UPDATE exercises SET seed_key = name_en WHERE is_custom = 0 AND seed_key IS NULL',
+          );
         }
         if (oldVersion < 2) {
-          final routineColumns =
-              await database.rawQuery('PRAGMA table_info(routines)');
+          final routineColumns = await database.rawQuery(
+            'PRAGMA table_info(routines)',
+          );
           if (!routineColumns.any((c) => c['name'] == 'name_ar')) {
             await database.execute(
-                "ALTER TABLE routines ADD COLUMN name_ar TEXT NOT NULL DEFAULT ''");
+              "ALTER TABLE routines ADD COLUMN name_ar TEXT NOT NULL DEFAULT ''",
+            );
           }
           final columns = await database.rawQuery(
-              'PRAGMA table_info(exercises)');
-          final hasEquipment =
-              columns.any((c) => c['name'] == 'equipment');
+            'PRAGMA table_info(exercises)',
+          );
+          final hasEquipment = columns.any((c) => c['name'] == 'equipment');
           if (!hasEquipment) {
             await database.execute(
-                "ALTER TABLE exercises ADD COLUMN equipment TEXT NOT NULL DEFAULT ''");
+              "ALTER TABLE exercises ADD COLUMN equipment TEXT NOT NULL DEFAULT ''",
+            );
           }
           await _seedExercises(database);
           await _seedRoutines(database);
         }
         if (oldVersion < 3) {
-          final reColumns =
-              await database.rawQuery('PRAGMA table_info(routine_exercises)');
+          final reColumns = await database.rawQuery(
+            'PRAGMA table_info(routine_exercises)',
+          );
           if (!reColumns.any((c) => c['name'] == 'superset_group')) {
             await database.execute(
-                'ALTER TABLE routine_exercises ADD COLUMN superset_group INTEGER');
+              'ALTER TABLE routine_exercises ADD COLUMN superset_group INTEGER',
+            );
           }
           await database.execute('''
             CREATE TABLE IF NOT EXISTS body_weights(
@@ -250,15 +297,18 @@ class DatabaseHelper {
               .toSet();
           if (!cols.contains('unit')) {
             await database.execute(
-                "ALTER TABLE foods ADD COLUMN unit TEXT NOT NULL DEFAULT 'g'");
+              "ALTER TABLE foods ADD COLUMN unit TEXT NOT NULL DEFAULT 'g'",
+            );
           }
           if (!cols.contains('grams_per_unit')) {
-            await database
-                .execute('ALTER TABLE foods ADD COLUMN grams_per_unit REAL');
+            await database.execute(
+              'ALTER TABLE foods ADD COLUMN grams_per_unit REAL',
+            );
           }
           // Earlier cache rows were per 100 g: key them as food + unit.
           await database.execute(
-              "UPDATE foods SET key = key || '|g' WHERE key NOT LIKE '%|%'");
+            "UPDATE foods SET key = key || '|g' WHERE key NOT LIKE '%|%'",
+          );
         }
       },
     );
@@ -268,32 +318,44 @@ class DatabaseHelper {
   /// preloaded routines. Existing names are skipped, so this is safe to run
   /// again on upgrade.
   Future<void> _seedExercises(Database database) async {
-    final existing =
-        await database.query('exercises', columns: ['name_en', 'seed_key']);
+    final existing = await database.query(
+      'exercises',
+      columns: ['name_en', 'seed_key'],
+    );
     final names = {
       for (final r in existing) ...[
         r['name_en'] as String,
         if (r['seed_key'] != null) r['seed_key'] as String,
-      ]
+      ],
     };
     final batch = database.batch();
-    for (final e in [...SeedData.defaultExercises, ...ArnoldProgram.extraExercises]) {
+    for (final e in [
+      ...SeedData.defaultExercises,
+      ...ArnoldProgram.extraExercises,
+    ]) {
       if (names.contains(e.nameEn)) continue;
-      batch.insert('exercises', e.toMap()..remove('id')..['seed_key'] = e.nameEn);
+      batch.insert(
+        'exercises',
+        e.toMap()
+          ..remove('id')
+          ..['seed_key'] = e.nameEn,
+      );
     }
     await batch.commit(noResult: true);
   }
 
   /// Preloads Omar's Arnold split the first time only.
   Future<void> _seedRoutines(Database database) async {
-    final count = Sqflite.firstIntValue(
-            await database.rawQuery('SELECT COUNT(*) FROM routines')) ??
+    final count =
+        Sqflite.firstIntValue(
+          await database.rawQuery('SELECT COUNT(*) FROM routines'),
+        ) ??
         0;
     if (count > 0) return;
 
     final rows = await database.query('exercises', columns: ['id', 'name_en']);
     final idByName = {
-      for (final r in rows) r['name_en'] as String: r['id'] as int
+      for (final r in rows) r['name_en'] as String: r['id'] as int,
     };
     final now = DateTime.now().toIso8601String();
     for (var i = 0; i < ArnoldProgram.routines.length; i++) {
@@ -325,21 +387,26 @@ class DatabaseHelper {
   Future<void> _upgradeArnoldRoutines(Database database) async {
     final rows = await database.query('exercises', columns: ['id', 'name_en']);
     final idByName = {
-      for (final r in rows) r['name_en'] as String: r['id'] as int
+      for (final r in rows) r['name_en'] as String: r['id'] as int,
     };
     final warmupIds = ArnoldProgram.warmupNames
         .map((n) => idByName[n])
         .whereType<int>()
         .toSet();
     for (final seed in ArnoldProgram.routines) {
-      final routineRows = await database
-          .query('routines', where: 'name = ?', whereArgs: [seed.nameEn]);
+      final routineRows = await database.query(
+        'routines',
+        where: 'name = ?',
+        whereArgs: [seed.nameEn],
+      );
       if (routineRows.isEmpty) continue;
       final routineId = routineRows.first['id'] as int;
-      final items = await database.query('routine_exercises',
-          where: 'routine_id = ?',
-          whereArgs: [routineId],
-          orderBy: 'order_index ASC');
+      final items = await database.query(
+        'routine_exercises',
+        where: 'routine_id = ?',
+        whereArgs: [routineId],
+        orderBy: 'order_index ASC',
+      );
       if (items.isEmpty) continue;
       final hasWarmup = items.any((m) => warmupIds.contains(m['exercise_id']));
       final seedWithoutWarmups = seed.items
@@ -350,9 +417,10 @@ class DatabaseHelper {
             .where((i) => ArnoldProgram.warmupNames.contains(i.exerciseEn))
             .toList();
         await database.rawUpdate(
-            'UPDATE routine_exercises SET order_index = order_index + ? '
-            'WHERE routine_id = ?',
-            [warmups.length, routineId]);
+          'UPDATE routine_exercises SET order_index = order_index + ? '
+          'WHERE routine_id = ?',
+          [warmups.length, routineId],
+        );
         var order = 0;
         for (final w in warmups) {
           final exerciseId = idByName[w.exerciseEn];
@@ -375,10 +443,11 @@ class DatabaseHelper {
             .toList();
         if (partnerIds.length == 2) {
           await database.rawUpdate(
-              'UPDATE routine_exercises SET superset_group = 1 '
-              'WHERE routine_id = ? AND superset_group IS NULL '
-              'AND exercise_id IN (?, ?)',
-              [routineId, partnerIds[0], partnerIds[1]]);
+            'UPDATE routine_exercises SET superset_group = 1 '
+            'WHERE routine_id = ? AND superset_group IS NULL '
+            'AND exercise_id IN (?, ?)',
+            [routineId, partnerIds[0], partnerIds[1]],
+          );
         }
       }
     }

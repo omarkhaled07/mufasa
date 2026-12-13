@@ -11,8 +11,12 @@ class FoodRepository {
 
   Future<List<MealEntry>> mealsForDate(String date) async {
     final database = await DatabaseHelper.instance.db;
-    final rows = await database.query('meal_entries',
-        where: 'date = ?', whereArgs: [date], orderBy: 'created_at ASC');
+    final rows = await database.query(
+      'meal_entries',
+      where: 'date = ?',
+      whereArgs: [date],
+      orderBy: 'created_at ASC',
+    );
     return rows.map(MealEntry.fromMap).toList();
   }
 
@@ -44,7 +48,7 @@ class FoodRepository {
     );
     final byDate = {
       for (final r in rows)
-        r['date'] as String: (r['total'] as num?)?.toDouble() ?? 0
+        r['date'] as String: (r['total'] as num?)?.toDouble() ?? 0,
     };
     for (var i = days - 1; i >= 0; i--) {
       final d = dateKey(today.subtract(Duration(days: i)));
@@ -68,22 +72,24 @@ class FoodRepository {
         r['date'] as String: (
           cal: (r['cal'] as num?)?.toDouble() ?? 0,
           pro: (r['pro'] as num?)?.toDouble() ?? 0,
-        )
+        ),
     };
     final out = <DayTotals>[];
     for (var i = days - 1; i >= 0; i--) {
       final key = dateKey(today.subtract(Duration(days: i)));
       final v = byDate[key];
-      out.add(DayTotals(
-          date: key, calories: v?.cal ?? 0, protein: v?.pro ?? 0));
+      out.add(
+        DayTotals(date: key, calories: v?.cal ?? 0, protein: v?.pro ?? 0),
+      );
     }
     return out;
   }
 
   Future<int> totalMealsCount() async {
     final database = await DatabaseHelper.instance.db;
-    final rows =
-        await database.rawQuery('SELECT COUNT(*) AS c FROM meal_entries');
+    final rows = await database.rawQuery(
+      'SELECT COUNT(*) AS c FROM meal_entries',
+    );
     return (rows.first['c'] as int?) ?? 0;
   }
 
@@ -99,7 +105,7 @@ class FoodRepository {
     );
     return {
       for (final r in rows)
-        r['date'] as String: (r['total'] as num?)?.toDouble() ?? 0
+        r['date'] as String: (r['total'] as num?)?.toDouble() ?? 0,
     };
   }
 }

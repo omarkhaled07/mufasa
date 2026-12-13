@@ -6,8 +6,11 @@ import 'models.dart';
 class WeightRepository {
   Future<List<WeightEntry>> entries({int limit = 90}) async {
     final database = await DatabaseHelper.instance.db;
-    final rows = await database.query('body_weights',
-        orderBy: 'date DESC', limit: limit);
+    final rows = await database.query(
+      'body_weights',
+      orderBy: 'date DESC',
+      limit: limit,
+    );
     return rows.map(WeightEntry.fromMap).toList();
   }
 
@@ -16,9 +19,10 @@ class WeightRepository {
     final database = await DatabaseHelper.instance.db;
     final date = dateKey(dayOnly(day ?? DateTime.now()));
     await database.rawInsert(
-        'INSERT INTO body_weights(date, kg) VALUES(?, ?) '
-        'ON CONFLICT(date) DO UPDATE SET kg = excluded.kg',
-        [date, kg]);
+      'INSERT INTO body_weights(date, kg) VALUES(?, ?) '
+      'ON CONFLICT(date) DO UPDATE SET kg = excluded.kg',
+      [date, kg],
+    );
   }
 
   Future<void> delete(int id) async {

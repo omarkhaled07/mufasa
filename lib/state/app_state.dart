@@ -10,6 +10,7 @@ import '../data/food_repository.dart';
 import '../data/gym_repository.dart';
 import '../data/models.dart';
 import '../data/progression.dart';
+import '../data/progress_repository.dart';
 import '../data/settings_repository.dart';
 import '../data/week_review.dart';
 import '../data/weight_repository.dart';
@@ -37,11 +38,13 @@ class SettingsState extends ChangeNotifier {
   /// week that follows. Called only from the check-in card, never on its own.
   Future<void> applyCheckIn(String answer) async {
     final delta = checkInAdjustment(answer);
-    await save(settings.copyWith(
-      calorieGoal: (settings.calorieGoal + delta).clamp(1200, 6000),
-      restCalorieGoal: (settings.restCalorieGoal + delta).clamp(1200, 6000),
-      checkInWeek: mondayKey(DateTime.now()),
-    ));
+    await save(
+      settings.copyWith(
+        calorieGoal: (settings.calorieGoal + delta).clamp(1200, 6000),
+        restCalorieGoal: (settings.restCalorieGoal + delta).clamp(1200, 6000),
+        checkInWeek: mondayKey(DateTime.now()),
+      ),
+    );
   }
 
   /// Switches the UI language ('en' or 'ar') and remembers the choice.
@@ -86,7 +89,8 @@ class FoodState extends ChangeNotifier {
     last14 = await _repo.caloriesForLastDays(14);
     frequent = await _cache.frequent();
     mealDays = await _repo.mealDaysSince(
-        dateKey(DateTime.now().subtract(const Duration(days: 180))));
+      dateKey(DateTime.now().subtract(const Duration(days: 180))),
+    );
     weekTotals = await _repo.totalsForLastDays(7);
     loading = false;
     notifyListeners();
@@ -586,5 +590,40 @@ class AdaptiveState extends ChangeNotifier {
       trainingDays: settings.trainingDays.length,
       expenditure: burn,
     );
+  }
+}
+
+/// Progress photos and tape measurements, both kept on the phone.
+class ProgressState extends ChangeNotifier {
+  ProgressState(this._repo);
+
+  final ProgressRepository _repo;
+
+  List<ProgressPhoto> photos = [];
+  List<Measurement> measurements = [];
+  bool loading = true;
+
+  Future<void> load() async {
+    photos = await _repo.photos();
+    measurements = await _repo.measurements();
+    loading = false;
+    notifyListeners();
+  }
+
+  Future<void> addPhoto(ProgressPhoto photo) async {
+    await _repo.addPhoto(photo);
+    await load();
+  }
+
+  Future<void> deletePhoto(ProgressPhoto photo) async {
+    if (photo.id == null) return;
+    await _repo.deletePhoto(photo.id!);
+    await load();
+  }
+
+  Future<void> addMeasurement(Measurement measurement) async {
+    if (measurement.isEmpty) return;
+    await _repo.addMeasurement(measurement);
+    await load();
   }
 }

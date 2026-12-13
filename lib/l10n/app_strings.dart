@@ -98,6 +98,17 @@ class S {
   static String get streakCalendar => t('streakCalendar');
   static String get checkInTitle => t('checkInTitle');
   static String get weekReview => t('weekReview');
+  static String get progressPhotos => t('progressPhotos');
+  static String get progressPhotosHint => t('progressPhotosHint');
+  static String get measurements => t('measurements');
+  static String get measurementsHint => t('measurementsHint');
+  static String get addMeasurement => t('addMeasurement');
+  static String get waist => t('waist');
+  static String get chest => t('chest');
+  static String get arm => t('arm');
+  static String get thigh => t('thigh');
+  static String get noPhotosYet => t('noPhotosYet');
+  static String get cm => t('cm');
   static String get exerciseTrend => t('exerciseTrend');
   static String get trendEst1rm => t('trendEst1rm');
   static String get trendPr => t('trendPr');
@@ -341,6 +352,17 @@ class S {
   'streakCalendar': 'Streak calendar',
   'checkInTitle': 'How did last week feel?',
   'weekReview': 'This week',
+  'cm': 'cm',
+  'noPhotosYet': 'No photos yet',
+  'thigh': 'Thigh',
+  'arm': 'Arm',
+  'chest': 'Chest',
+  'waist': 'Waist',
+  'addMeasurement': 'Add measurement',
+  'measurementsHint': 'Waist, chest, arm, thigh in cm',
+  'measurements': 'Measurements',
+  'progressPhotosHint': 'Same pose, same light, once a week',
+  'progressPhotos': 'Progress photos',
   'exerciseTrend': 'Exercise trend',
   'trendEst1rm': 'estimated 1RM',
   'trendPr': 'best set',
@@ -659,6 +681,17 @@ class S {
   'streakCalendar': 'تقويم الالتزام',
   'checkInTitle': 'الأسبوع اللي فات كان عامل إيه؟',
   'weekReview': 'الأسبوع ده',
+  'cm': 'سم',
+  'noPhotosYet': 'لسه مفيش صور',
+  'thigh': 'الفخذ',
+  'arm': 'الذراع',
+  'chest': 'الصدر',
+  'waist': 'الوسط',
+  'addMeasurement': 'ضيف قياس',
+  'measurementsHint': 'الوسط، الصدر، الذراع، الفخذ بالسنتيمتر',
+  'measurements': 'القياسات',
+  'progressPhotosHint': 'نفس الوضع ونفس النور، مرة في الأسبوع',
+  'progressPhotos': 'صور التقدم',
   'exerciseTrend': 'تطور التمرين',
   'trendEst1rm': 'أقصى وزن تقديري',
   'trendPr': 'أفضل سيت',
