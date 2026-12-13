@@ -10,6 +10,7 @@ import '../data/gym_repository.dart';
 import '../data/models.dart';
 import '../data/progression.dart';
 import '../data/settings_repository.dart';
+import '../data/week_review.dart';
 import '../data/weight_repository.dart';
 
 class SettingsState extends ChangeNotifier {
@@ -71,6 +72,9 @@ class FoodState extends ChangeNotifier {
   /// Dates with at least one logged meal, for the streak calendar.
   Set<String> mealDays = {};
 
+  /// Last seven days of totals, for the weekly review card.
+  List<DayTotals> weekTotals = [];
+
   final FoodCache _cache = FoodCache();
 
   bool get isToday => dateKey(day) == dateKey(DateTime.now());
@@ -82,6 +86,7 @@ class FoodState extends ChangeNotifier {
     frequent = await _cache.frequent();
     mealDays = await _repo.mealDaysSince(
         dateKey(DateTime.now().subtract(const Duration(days: 180))));
+    weekTotals = await _repo.totalsForLastDays(7);
     loading = false;
     notifyListeners();
   }

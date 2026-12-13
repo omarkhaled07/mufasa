@@ -97,6 +97,12 @@ class S {
   static String get frequentFoods => t('frequentFoods');
   static String get streakCalendar => t('streakCalendar');
   static String get checkInTitle => t('checkInTitle');
+  static String get weekReview => t('weekReview');
+  static String get weekDaysLogged => t('weekDaysLogged');
+  static String get weekAvgCalories => t('weekAvgCalories');
+  static String get weekAvgProtein => t('weekAvgProtein');
+  static String get weekWorkouts => t('weekWorkouts');
+  static String get weekWeightChange => t('weekWeightChange');
   static String get checkInEasy => t('checkInEasy');
   static String get checkInRight => t('checkInRight');
   static String get checkInHard => t('checkInHard');
@@ -329,6 +335,12 @@ class S {
   'frequentFoods': 'Your frequent foods',
   'streakCalendar': 'Streak calendar',
   'checkInTitle': 'How did last week feel?',
+  'weekReview': 'This week',
+  'weekDaysLogged': 'days logged',
+  'weekAvgCalories': 'avg kcal',
+  'weekAvgProtein': 'avg protein',
+  'weekWorkouts': 'workouts',
+  'weekWeightChange': 'weight change',
   'checkInEasy': 'Easy',
   'checkInRight': 'Right',
   'checkInHard': 'Hard',
@@ -636,6 +648,12 @@ class S {
   'frequentFoods': 'أكلك المتكرر',
   'streakCalendar': 'تقويم الالتزام',
   'checkInTitle': 'الأسبوع اللي فات كان عامل إيه؟',
+  'weekReview': 'الأسبوع ده',
+  'weekDaysLogged': 'أيام مسجلة',
+  'weekAvgCalories': 'متوسط السعرات',
+  'weekAvgProtein': 'متوسط البروتين',
+  'weekWorkouts': 'تمارين',
+  'weekWeightChange': 'تغير الوزن',
   'checkInEasy': 'سهل',
   'checkInRight': 'تمام',
   'checkInHard': 'صعب',

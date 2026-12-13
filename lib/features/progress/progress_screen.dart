@@ -9,6 +9,8 @@ import '../../widgets/common.dart';
 import 'adaptive_card.dart';
 import 'streak_calendar.dart';
 import '../../data/checkin.dart';
+import '../../data/week_review.dart';
+import '../../data/date_utils.dart';
 
 FlTitlesData _noTitles() => const FlTitlesData(
   topTitles: AxisTitles(),
@@ -40,6 +42,10 @@ class ProgressScreen extends StatelessWidget {
             padding: EdgeInsets.only(bottom: Gap.m),
             child: _CheckInCard(),
           ),
+        const Padding(
+          padding: EdgeInsets.only(bottom: Gap.m),
+          child: _WeekReviewCard(),
+        ),
         const AdaptiveCard(),
         Row(
           children: [
@@ -344,4 +350,94 @@ class _CheckInCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One screen for the week: how many days he logged, what he averaged, what he
+/// weighed and how often he trained.
+class _WeekReviewCard extends StatelessWidget {
+  const _WeekReviewCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final food = context.watch<FoodState>();
+    final gym = context.watch<GymState>();
+    final weights = context.watch<WeightState>();
+    final cutoff = dateKey(DateTime.now().subtract(const Duration(days: 6)));
+    final weekWeights = [
+      for (final w in weights.entries.reversed)
+        if (w.date.compareTo(cutoff) >= 0) (date: w.date, kg: w.kg),
+    ];
+    final workouts = gym.history
+        .where((w) => w.date.compareTo(cutoff) >= 0)
+        .length;
+    final review = buildWeekReview(
+      days: food.weekTotals,
+      weights: weekWeights,
+      workouts: workouts,
+    );
+    final change = review.weightChangeKg;
+
+    return SectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(S.weekReview, style: theme.textTheme.titleSmall),
+          const SizedBox(height: Gap.m),
+          Row(
+            children: [
+              _mini(
+                theme,
+                '${review.daysLogged}/${review.daysInWeek}',
+                S.weekDaysLogged,
+              ),
+              _mini(theme, '${review.workouts}', S.weekWorkouts),
+            ],
+          ),
+          const SizedBox(height: Gap.m),
+          Row(
+            children: [
+              _mini(
+                theme,
+                review.avgCalories.round().toString(),
+                S.weekAvgCalories,
+              ),
+              _mini(
+                theme,
+                '${review.avgProtein.round()} ${S.grams}',
+                S.weekAvgProtein,
+              ),
+            ],
+          ),
+          const SizedBox(height: Gap.m),
+          Row(
+            children: [
+              _mini(
+                theme,
+                change == null
+                    ? '-'
+                    : '${change > 0 ? '+' : ''}${change.toStringAsFixed(1)} ${S.kgCol}',
+                S.weekWeightChange,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _mini(ThemeData theme, String value, String label) => Expanded(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        NumText(value, style: theme.textTheme.titleMedium),
+        Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    ),
+  );
 }

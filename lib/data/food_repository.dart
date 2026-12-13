@@ -1,6 +1,7 @@
 import 'database_helper.dart';
 import 'date_utils.dart';
 import 'models.dart';
+import 'week_review.dart';
 
 class FoodRepository {
   Future<int> addMeal(MealEntry meal) async {
@@ -48,6 +49,33 @@ class FoodRepository {
     for (var i = days - 1; i >= 0; i--) {
       final d = dateKey(today.subtract(Duration(days: i)));
       out.add(DayCalories(d, byDate[d] ?? 0));
+    }
+    return out;
+  }
+
+  /// Calories and protein per day for the last [days] days, oldest first.
+  /// Days with no meals come back as zero.
+  Future<List<DayTotals>> totalsForLastDays(int days) async {
+    final database = await DatabaseHelper.instance.db;
+    final today = DateTime.now();
+    final rows = await database.rawQuery(
+      'SELECT date, SUM(calories) AS cal, SUM(protein) AS pro FROM meal_entries '
+      'WHERE date >= ? GROUP BY date',
+      [dateKey(today.subtract(Duration(days: days - 1)))],
+    );
+    final byDate = {
+      for (final r in rows)
+        r['date'] as String: (
+          cal: (r['cal'] as num?)?.toDouble() ?? 0,
+          pro: (r['pro'] as num?)?.toDouble() ?? 0,
+        )
+    };
+    final out = <DayTotals>[];
+    for (var i = days - 1; i >= 0; i--) {
+      final key = dateKey(today.subtract(Duration(days: i)));
+      final v = byDate[key];
+      out.add(DayTotals(
+          date: key, calories: v?.cal ?? 0, protein: v?.pro ?? 0));
     }
     return out;
   }
