@@ -94,6 +94,8 @@ class S {
   static String get restDoneTitle => t('restDoneTitle');
   static String get suggestNext => t('suggestNext');
   static String get repeatMeal => t('repeatMeal');
+  static String get frequentFoods => t('frequentFoods');
+  static String get frequentFoodsHint => t('frequentFoodsHint');
   static String get repeatMealDone => t('repeatMealDone');
   static String get undo => t('undo');
   static String get restDoneBody => t('restDoneBody');
@@ -315,6 +317,8 @@ class S {
   'restDoneTitle': 'Rest finished',
   'suggestNext': 'Suggested next',
   'repeatMeal': 'Repeat meal',
+  'frequentFoods': 'Your frequent foods',
+  'frequentFoodsHint': 'Tap one to log it again',
   'repeatMealDone': 'Added again',
   'undo': 'Undo',
   'restDoneBody': 'Time for the next set',
@@ -611,6 +615,8 @@ class S {
   'restDoneTitle': 'خلصت الراحة',
   'suggestNext': 'الاقتراح',
   'repeatMeal': 'كرّر الأكلة',
+  'frequentFoods': 'أكلك المتكرر',
+  'frequentFoodsHint': 'دوس على أي واحد لتسجيله تاني',
   'repeatMealDone': 'اتضافت تاني',
   'undo': 'تراجع',
   'restDoneBody': 'وقت المجموعة الجديدة',

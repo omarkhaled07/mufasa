@@ -129,6 +129,43 @@ class _FoodScreenState extends State<FoodScreen> {
               ],
             ),
           ),
+          if (food.frequent.isNotEmpty) ...[
+            const SizedBox(height: Gap.l),
+            SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(S.frequentFoods, style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 2),
+                  Text(
+                    S.frequentFoodsHint,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: Gap.m),
+                  Wrap(
+                    spacing: Gap.s,
+                    runSpacing: Gap.s,
+                    children: [
+                      for (final f in food.frequent)
+                        ActionChip(
+                          label: Text(f.name),
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => MealFormScreen(
+                                initialFood: f,
+                                source: 'quick',
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: Gap.l),
           if (food.meals.isEmpty)
             EmptyState(icon: Icons.restaurant_outlined, text: S.noMealsYet),

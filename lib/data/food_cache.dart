@@ -185,6 +185,17 @@ class FoodCache {
         [DateTime.now().toIso8601String(), id]);
   }
 
+  /// The foods he actually logs, most used first. This is the whole cache by
+  /// use count, not just the ones he starred.
+  Future<List<FoodPer>> frequent({int limit = 8}) async {
+    final database = await DatabaseHelper.instance.db;
+    final rows = await database.query('foods',
+        where: 'use_count > 0',
+        orderBy: 'use_count DESC, last_used DESC',
+        limit: limit);
+    return rows.map(FoodPer.fromMap).toList();
+  }
+
   Future<List<FoodPer>> saved() async {
     final database = await DatabaseHelper.instance.db;
     final rows = await database.query('foods',

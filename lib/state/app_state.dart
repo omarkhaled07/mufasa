@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../data/adaptive_calories.dart';
 import '../data/adaptive_repository.dart';
 import '../data/date_utils.dart';
+import '../data/food_cache.dart';
 import '../data/food_repository.dart';
 import '../data/gym_repository.dart';
 import '../data/models.dart';
@@ -52,12 +53,18 @@ class FoodState extends ChangeNotifier {
   double get carbs => meals.fold(0, (sum, m) => sum + m.carbs);
   double get fat => meals.fold(0, (sum, m) => sum + m.fat);
 
+  /// Most-logged foods, shown on the food screen itself.
+  List<FoodPer> frequent = [];
+
+  final FoodCache _cache = FoodCache();
+
   bool get isToday => dateKey(day) == dateKey(DateTime.now());
 
   Future<void> load() async {
     meals = await _repo.mealsForDate(dateKey(day));
     last7 = await _repo.caloriesForLastDays(7);
     last14 = await _repo.caloriesForLastDays(14);
+    frequent = await _cache.frequent();
     loading = false;
     notifyListeners();
   }
