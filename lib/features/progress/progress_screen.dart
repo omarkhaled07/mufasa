@@ -7,13 +7,14 @@ import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
 import 'adaptive_card.dart';
+import 'streak_calendar.dart';
 
 FlTitlesData _noTitles() => const FlTitlesData(
-      topTitles: AxisTitles(),
-      rightTitles: AxisTitles(),
-      leftTitles: AxisTitles(),
-      bottomTitles: AxisTitles(),
-    );
+  topTitles: AxisTitles(),
+  rightTitles: AxisTitles(),
+  leftTitles: AxisTitles(),
+  bottomTitles: AxisTitles(),
+);
 
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({super.key});
@@ -34,118 +35,151 @@ class ProgressScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(Gap.l, Gap.s, Gap.l, Gap.xl),
       children: [
         const AdaptiveCard(),
-        Row(children: [
-          Expanded(
+        Row(
+          children: [
+            Expanded(
               child: StatCard(
-                  label: S.workoutsCount,
-                  value: '${gym.history.length}',
-                  icon: Icons.fitness_center)),
-          const SizedBox(width: Gap.m),
-          Expanded(
+                label: S.workoutsCount,
+                value: '${gym.history.length}',
+                icon: Icons.fitness_center,
+              ),
+            ),
+            const SizedBox(width: Gap.m),
+            Expanded(
               child: StatCard(
-                  label: S.kcal,
-                  value: '${food.calories.round()}',
-                  icon: Icons.local_fire_department_outlined)),
-        ]),
+                label: S.kcal,
+                value: '${food.calories.round()}',
+                icon: Icons.local_fire_department_outlined,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Gap.l),
+        StreakCalendar(mealDays: food.mealDays, workoutDates: gym.workoutDates),
         SectionHeader(S.volumeLast8Weeks),
         SectionCard(
           child: SizedBox(
             height: 170,
             child: !hasVol
-                ? EmptyState(
-                    icon: Icons.bar_chart_rounded, text: S.noDataYet)
-                : BarChart(BarChartData(
-                    gridData: const FlGridData(show: false),
-                    borderData: FlBorderData(show: false),
-                    titlesData: _noTitles(),
-                    barTouchData: BarTouchData(enabled: false),
-                    barGroups: [
-                      for (var i = 0; i < gym.weeklyVolume.length; i++)
-                        BarChartGroupData(x: i, barRods: [
-                          BarChartRodData(
-                            toY: gym.weeklyVolume[i],
-                            color: scheme.primary,
-                            width: 16,
-                            borderRadius: BorderRadius.circular(5),
+                ? EmptyState(icon: Icons.bar_chart_rounded, text: S.noDataYet)
+                : BarChart(
+                    BarChartData(
+                      gridData: const FlGridData(show: false),
+                      borderData: FlBorderData(show: false),
+                      titlesData: _noTitles(),
+                      barTouchData: BarTouchData(enabled: false),
+                      barGroups: [
+                        for (var i = 0; i < gym.weeklyVolume.length; i++)
+                          BarChartGroupData(
+                            x: i,
+                            barRods: [
+                              BarChartRodData(
+                                toY: gym.weeklyVolume[i],
+                                color: scheme.primary,
+                                width: 16,
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                            ],
                           ),
-                        ]),
-                    ],
-                  )),
+                      ],
+                    ),
+                  ),
           ),
         ),
         SectionHeader(S.t('weeklyMuscleSets')),
         SectionCard(
           child: gym.muscleSets.isEmpty
-              ? Text(S.noDataYet,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: scheme.onSurfaceVariant))
-              : Column(children: [
-                  for (final key in S.muscleKeys)
-                    if ((gym.muscleSets[key] ?? 0) > 0)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Row(children: [
-                          SizedBox(
-                              width: 84,
-                              child: Text(S.muscle(key),
-                                  style: theme.textTheme.bodyMedium)),
-                          Expanded(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(6),
-                              child: LinearProgressIndicator(
-                                minHeight: 10,
-                                backgroundColor: scheme.surfaceContainerHighest,
-                                value: ((gym.muscleSets[key] ?? 0) / 20)
-                                    .clamp(0.0, 1.0),
+              ? Text(
+                  S.noDataYet,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                )
+              : Column(
+                  children: [
+                    for (final key in S.muscleKeys)
+                      if ((gym.muscleSets[key] ?? 0) > 0)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 84,
+                                child: Text(
+                                  S.muscle(key),
+                                  style: theme.textTheme.bodyMedium,
+                                ),
                               ),
-                            ),
-                          ),
-                          const SizedBox(width: Gap.m),
-                          SizedBox(
-                              width: 24,
-                              child: Text('${gym.muscleSets[key]}',
+                              Expanded(
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: LinearProgressIndicator(
+                                    minHeight: 10,
+                                    backgroundColor:
+                                        scheme.surfaceContainerHighest,
+                                    value: ((gym.muscleSets[key] ?? 0) / 20)
+                                        .clamp(0.0, 1.0),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: Gap.m),
+                              SizedBox(
+                                width: 24,
+                                child: Text(
+                                  '${gym.muscleSets[key]}',
                                   textAlign: TextAlign.end,
-                                  style: theme.textTheme.titleSmall)),
-                        ]),
-                      ),
-                ]),
+                                  style: theme.textTheme.titleSmall,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                  ],
+                ),
         ),
         SectionHeader(S.caloriesLast7Days),
         SectionCard(
           child: SizedBox(
             height: 170,
             child: !hasCal
-                ? EmptyState(
-                    icon: Icons.show_chart_rounded, text: S.noDataYet)
-                : LineChart(LineChartData(
-                    minY: 0,
-                    gridData: const FlGridData(show: false),
-                    borderData: FlBorderData(show: false),
-                    titlesData: _noTitles(),
-                    lineTouchData: const LineTouchData(enabled: false),
-                    extraLinesData: ExtraLinesData(horizontalLines: [
-                      HorizontalLine(
-                          y: goal,
-                          color: scheme.onSurfaceVariant.withValues(alpha: 0.5),
-                          strokeWidth: 1.5,
-                          dashArray: [6, 5]),
-                    ]),
-                    lineBarsData: [
-                      LineChartBarData(
-                        isCurved: true,
-                        barWidth: 3,
-                        color: scheme.primary,
-                        dotData: const FlDotData(show: false),
-                        belowBarData: BarAreaData(
-                            show: true,
-                            color: scheme.primary.withValues(alpha: 0.12)),
-                        spots: [
-                          for (var i = 0; i < food.last7.length; i++)
-                            FlSpot(i.toDouble(), food.last7[i].calories),
+                ? EmptyState(icon: Icons.show_chart_rounded, text: S.noDataYet)
+                : LineChart(
+                    LineChartData(
+                      minY: 0,
+                      gridData: const FlGridData(show: false),
+                      borderData: FlBorderData(show: false),
+                      titlesData: _noTitles(),
+                      lineTouchData: const LineTouchData(enabled: false),
+                      extraLinesData: ExtraLinesData(
+                        horizontalLines: [
+                          HorizontalLine(
+                            y: goal,
+                            color: scheme.onSurfaceVariant.withValues(
+                              alpha: 0.5,
+                            ),
+                            strokeWidth: 1.5,
+                            dashArray: [6, 5],
+                          ),
                         ],
                       ),
-                    ],
-                  )),
+                      lineBarsData: [
+                        LineChartBarData(
+                          isCurved: true,
+                          barWidth: 3,
+                          color: scheme.primary,
+                          dotData: const FlDotData(show: false),
+                          belowBarData: BarAreaData(
+                            show: true,
+                            color: scheme.primary.withValues(alpha: 0.12),
+                          ),
+                          spots: [
+                            for (var i = 0; i < food.last7.length; i++)
+                              FlSpot(i.toDouble(), food.last7[i].calories),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
           ),
         ),
         SectionHeader(S.t('bodyWeight')),
@@ -162,7 +196,8 @@ class _WeightCard extends StatelessWidget {
 
   Future<void> _log(BuildContext context) async {
     final controller = TextEditingController(
-        text: state.entries.isEmpty ? '' : '${state.entries.first.kg}');
+      text: state.entries.isEmpty ? '' : '${state.entries.first.kg}',
+    );
     final kg = await showDialog<double>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -175,12 +210,14 @@ class _WeightCard extends StatelessWidget {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: Text(S.cancel)),
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(S.cancel),
+          ),
           FilledButton(
-              onPressed: () =>
-                  Navigator.pop(dialogContext, parseNum(controller.text)),
-              child: Text(S.save)),
+            onPressed: () =>
+                Navigator.pop(dialogContext, parseNum(controller.text)),
+            child: Text(S.save),
+          ),
         ],
       ),
     );
@@ -198,9 +235,12 @@ class _WeightCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (recent.isEmpty)
-          Text(S.t('noWeightYet'),
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: scheme.onSurfaceVariant))
+          Text(
+            S.t('noWeightYet'),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          )
         else
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -215,24 +255,26 @@ class _WeightCard extends StatelessWidget {
           const SizedBox(height: Gap.m),
           SizedBox(
             height: 130,
-            child: LineChart(LineChartData(
-              gridData: const FlGridData(show: false),
-              borderData: FlBorderData(show: false),
-              titlesData: _noTitles(),
-              lineTouchData: const LineTouchData(enabled: false),
-              lineBarsData: [
-                LineChartBarData(
-                  isCurved: true,
-                  barWidth: 3,
-                  color: scheme.tertiary,
-                  dotData: const FlDotData(show: false),
-                  spots: [
-                    for (var i = 0; i < recent.length; i++)
-                      FlSpot(i.toDouble(), recent[i].kg),
-                  ],
-                ),
-              ],
-            )),
+            child: LineChart(
+              LineChartData(
+                gridData: const FlGridData(show: false),
+                borderData: FlBorderData(show: false),
+                titlesData: _noTitles(),
+                lineTouchData: const LineTouchData(enabled: false),
+                lineBarsData: [
+                  LineChartBarData(
+                    isCurved: true,
+                    barWidth: 3,
+                    color: scheme.tertiary,
+                    dotData: const FlDotData(show: false),
+                    spots: [
+                      for (var i = 0; i < recent.length; i++)
+                        FlSpot(i.toDouble(), recent[i].kg),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
         const SizedBox(height: Gap.l),

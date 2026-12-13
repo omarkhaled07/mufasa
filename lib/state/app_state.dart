@@ -56,6 +56,9 @@ class FoodState extends ChangeNotifier {
   /// Most-logged foods, shown on the food screen itself.
   List<FoodPer> frequent = [];
 
+  /// Dates with at least one logged meal, for the streak calendar.
+  Set<String> mealDays = {};
+
   final FoodCache _cache = FoodCache();
 
   bool get isToday => dateKey(day) == dateKey(DateTime.now());
@@ -65,6 +68,8 @@ class FoodState extends ChangeNotifier {
     last7 = await _repo.caloriesForLastDays(7);
     last14 = await _repo.caloriesForLastDays(14);
     frequent = await _cache.frequent();
+    mealDays = await _repo.mealDaysSince(
+        dateKey(DateTime.now().subtract(const Duration(days: 180))));
     loading = false;
     notifyListeners();
   }

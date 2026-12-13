@@ -21,6 +21,17 @@ class FoodRepository {
   }
 
   /// Calories per day for the last [days] days, oldest first.
+  /// Every date that has at least one logged meal, from [fromKey] onwards.
+  /// Used by the streak calendar, where a day either has food or does not.
+  Future<Set<String>> mealDaysSince(String fromKey) async {
+    final database = await DatabaseHelper.instance.db;
+    final rows = await database.rawQuery(
+      'SELECT DISTINCT date FROM meal_entries WHERE date >= ?',
+      [fromKey],
+    );
+    return {for (final r in rows) r['date'] as String};
+  }
+
   Future<List<DayCalories>> caloriesForLastDays(int days) async {
     final database = await DatabaseHelper.instance.db;
     final today = DateTime.now();

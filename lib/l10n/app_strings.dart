@@ -95,6 +95,10 @@ class S {
   static String get suggestNext => t('suggestNext');
   static String get repeatMeal => t('repeatMeal');
   static String get frequentFoods => t('frequentFoods');
+  static String get streakCalendar => t('streakCalendar');
+  static String get foodLoggedLegend => t('foodLoggedLegend');
+  static String get workoutLegend => t('workoutLegend');
+  static String get weekdaysShort => t('weekdaysShort');
   static String get frequentFoodsHint => t('frequentFoodsHint');
   static String get repeatMealDone => t('repeatMealDone');
   static String get undo => t('undo');
@@ -318,6 +322,10 @@ class S {
   'suggestNext': 'Suggested next',
   'repeatMeal': 'Repeat meal',
   'frequentFoods': 'Your frequent foods',
+  'streakCalendar': 'Streak calendar',
+  'foodLoggedLegend': 'Food logged',
+  'workoutLegend': 'Workout',
+  'weekdaysShort': 'S S M T W T F',
   'frequentFoodsHint': 'Tap one to log it again',
   'repeatMealDone': 'Added again',
   'undo': 'Undo',
@@ -616,6 +624,10 @@ class S {
   'suggestNext': 'الاقتراح',
   'repeatMeal': 'كرّر الأكلة',
   'frequentFoods': 'أكلك المتكرر',
+  'streakCalendar': 'تقويم الالتزام',
+  'foodLoggedLegend': 'أكل مسجل',
+  'workoutLegend': 'تمرين',
+  'weekdaysShort': 'س ح ن ث ر خ ج',
   'frequentFoodsHint': 'دوس على أي واحد لتسجيله تاني',
   'repeatMealDone': 'اتضافت تاني',
   'undo': 'تراجع',

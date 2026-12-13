@@ -235,6 +235,7 @@ void main() {
         for (var i = 13; i >= 0; i--)
           DayCalories(d(i), i == 2 ? 0 : 1800.0 + (i * 211) % 700),
       ]
+      ..mealDays = {for (var i = 0; i < 28; i += 2) d(i)}
       ..frequent = [
         FoodPer(
           key: 'koshari|gram',
