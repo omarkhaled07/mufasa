@@ -8,6 +8,7 @@ import '../../theme.dart';
 import '../../widgets/common.dart';
 import 'adaptive_card.dart';
 import 'streak_calendar.dart';
+import '../../data/checkin.dart';
 
 FlTitlesData _noTitles() => const FlTitlesData(
   topTitles: AxisTitles(),
@@ -34,6 +35,11 @@ class ProgressScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(Gap.l, Gap.s, Gap.l, Gap.xl),
       children: [
+        if (checkInDue(lastWeek: settings.checkInWeek, now: DateTime.now()))
+          const Padding(
+            padding: EdgeInsets.only(bottom: Gap.m),
+            child: _CheckInCard(),
+          ),
         const AdaptiveCard(),
         Row(
           children: [
@@ -287,6 +293,55 @@ class _WeightCard extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// One question, once a week, whose answer moves next week's calorie target.
+class _CheckInCard extends StatelessWidget {
+  const _CheckInCard();
+
+  Future<void> _answer(BuildContext context, String answer) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await context.read<SettingsState>().applyCheckIn(answer);
+    messenger.showSnackBar(SnackBar(content: Text(S.checkInDone)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(S.checkInTitle, style: theme.textTheme.titleSmall),
+          const SizedBox(height: Gap.m),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => _answer(context, 'easy'),
+                  child: Text(S.checkInEasy),
+                ),
+              ),
+              const SizedBox(width: Gap.s),
+              Expanded(
+                child: FilledButton.tonal(
+                  onPressed: () => _answer(context, 'same'),
+                  child: Text(S.checkInRight),
+                ),
+              ),
+              const SizedBox(width: Gap.s),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => _answer(context, 'hard'),
+                  child: Text(S.checkInHard),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -96,6 +96,11 @@ class S {
   static String get repeatMeal => t('repeatMeal');
   static String get frequentFoods => t('frequentFoods');
   static String get streakCalendar => t('streakCalendar');
+  static String get checkInTitle => t('checkInTitle');
+  static String get checkInEasy => t('checkInEasy');
+  static String get checkInRight => t('checkInRight');
+  static String get checkInHard => t('checkInHard');
+  static String get checkInDone => t('checkInDone');
   static String get foodLoggedLegend => t('foodLoggedLegend');
   static String get workoutLegend => t('workoutLegend');
   static String get weekdaysShort => t('weekdaysShort');
@@ -323,6 +328,11 @@ class S {
   'repeatMeal': 'Repeat meal',
   'frequentFoods': 'Your frequent foods',
   'streakCalendar': 'Streak calendar',
+  'checkInTitle': 'How did last week feel?',
+  'checkInEasy': 'Easy',
+  'checkInRight': 'Right',
+  'checkInHard': 'Hard',
+  'checkInDone': 'Saved. Next week is adjusted.',
   'foodLoggedLegend': 'Food logged',
   'workoutLegend': 'Workout',
   'weekdaysShort': 'S S M T W T F',
@@ -625,6 +635,11 @@ class S {
   'repeatMeal': 'كرّر الأكلة',
   'frequentFoods': 'أكلك المتكرر',
   'streakCalendar': 'تقويم الالتزام',
+  'checkInTitle': 'الأسبوع اللي فات كان عامل إيه؟',
+  'checkInEasy': 'سهل',
+  'checkInRight': 'تمام',
+  'checkInHard': 'صعب',
+  'checkInDone': 'اتحفظ، وعدّلت هدف الأسبوع الجاي.',
   'foodLoggedLegend': 'أكل مسجل',
   'workoutLegend': 'تمرين',
   'weekdaysShort': 'س ح ن ث ر خ ج',

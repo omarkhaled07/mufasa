@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/adaptive_calories.dart';
 import '../data/adaptive_repository.dart';
+import '../data/checkin.dart';
 import '../data/date_utils.dart';
 import '../data/food_cache.dart';
 import '../data/food_repository.dart';
@@ -28,6 +29,17 @@ class SettingsState extends ChangeNotifier {
     settings = next;
     await _repo.save(next);
     notifyListeners();
+  }
+
+  /// Records this week's check-in answer and moves both calorie goals for the
+  /// week that follows. Called only from the check-in card, never on its own.
+  Future<void> applyCheckIn(String answer) async {
+    final delta = checkInAdjustment(answer);
+    await save(settings.copyWith(
+      calorieGoal: (settings.calorieGoal + delta).clamp(1200, 6000),
+      restCalorieGoal: (settings.restCalorieGoal + delta).clamp(1200, 6000),
+      checkInWeek: mondayKey(DateTime.now()),
+    ));
   }
 
   /// Switches the UI language ('en' or 'ar') and remembers the choice.
