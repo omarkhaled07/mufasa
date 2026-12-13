@@ -33,6 +33,7 @@ class AdaptiveResult {
     required this.loggedDays,
     required this.weightEntries,
     required this.weightSpanDays,
+    this.ignoredDays = 0,
     this.expenditure,
     this.avgIntake,
     this.trendKgPerWeek,
@@ -51,6 +52,10 @@ class AdaptiveResult {
 
   /// Days between the first and the last weight entry inside the window.
   final int weightSpanDays;
+
+  /// Days in the window that had some food logged but too little to count, so
+  /// the estimate left them out instead of averaging them in.
+  final int ignoredDays;
 
   /// Estimated daily burn (maintenance) in kcal.
   final double? expenditure;
@@ -82,16 +87,22 @@ AdaptiveResult computeAdaptive({
 
   final logged = days.where((d) => d.calories >= minLoggedDayKcal).toList();
   final loggedDays = logged.length;
+  final ignoredDays = days
+      .where((d) => d.calories > 0 && d.calories < minLoggedDayKcal)
+      .length;
   final avgIntake = loggedDays == 0
       ? 0.0
       : logged.fold<double>(0, (sum, d) => sum + d.calories) / loggedDays;
 
   // Weight entries inside the window, oldest first.
   final windowStart = days.isEmpty ? '' : days.first.date;
-  final inWindow = weights
-      .where((w) => windowStart.isEmpty || w.date.compareTo(windowStart) >= 0)
-      .toList()
-    ..sort((a, b) => a.date.compareTo(b.date));
+  final inWindow =
+      weights
+          .where(
+            (w) => windowStart.isEmpty || w.date.compareTo(windowStart) >= 0,
+          )
+          .toList()
+        ..sort((a, b) => a.date.compareTo(b.date));
 
   final weightEntries = inWindow.length;
   var weightSpanDays = 0;
@@ -101,7 +112,8 @@ AdaptiveResult computeAdaptive({
         .inDays;
   }
 
-  final ready = loggedDays >= minLoggedDays &&
+  final ready =
+      loggedDays >= minLoggedDays &&
       weightEntries >= 2 &&
       weightSpanDays >= minWeightSpanDays;
   if (!ready) {
@@ -112,6 +124,7 @@ AdaptiveResult computeAdaptive({
       weightEntries: weightEntries,
       weightSpanDays: weightSpanDays,
       avgIntake: avgIntake,
+      ignoredDays: ignoredDays,
     );
   }
 
@@ -170,6 +183,7 @@ AdaptiveResult computeAdaptive({
     avgIntake: avgIntake,
     trendKgPerWeek: trendKgPerWeek,
     targetTraining: training,
+    ignoredDays: ignoredDays,
     targetRest: rest,
     expectedKgPerWeek: expected,
     confidence: _confidence(loggedDays, weightEntries, weightSpanDays),
@@ -204,7 +218,7 @@ double _slopeKgPerDay(List<WeightEntry> points) {
   if (points.length < 2) return 0;
   final t0 = DateTime.parse(points.first.date);
   final xs = [
-    for (final p in points) DateTime.parse(p.date).difference(t0).inDays * 1.0
+    for (final p in points) DateTime.parse(p.date).difference(t0).inDays * 1.0,
   ];
   final ys = [for (final p in points) p.kg];
   if (points.length == 2) {

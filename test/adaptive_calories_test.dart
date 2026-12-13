@@ -179,4 +179,22 @@ void main() {
     // day and the goal cannot fall through the floor.
     expect(result.targetTraining!, greaterThanOrEqualTo(1200));
   });
+
+  test('half-logged days are reported, not averaged in', () {
+    final now = DateTime(2026, 12, 13);
+    final days = [
+      for (var i = 20; i >= 0; i--)
+        DayCalories(
+            dateKey(now.subtract(Duration(days: i))),
+            i == 3 ? 300 : 2200),
+    ];
+    final weights = [
+      WeightEntry(date: dateKey(now.subtract(const Duration(days: 20))), kg: 84),
+      WeightEntry(date: dateKey(now.subtract(const Duration(days: 5))), kg: 83.4),
+    ];
+    final result = computeAdaptive(
+        days: days, weights: weights, settings: AppSettings.defaults, now: now);
+    expect(result.ignoredDays, 1);
+    expect(result.loggedDays, 20);
+  });
 }

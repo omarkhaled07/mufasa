@@ -86,6 +86,13 @@ class AdaptiveCard extends StatelessWidget {
           S.t('adaptiveFrom').replaceAll('{d}', '${result.loggedDays}'),
           style: theme.textTheme.bodySmall,
         ),
+        if (result.ignoredDays > 0)
+          Text(
+            S.t('adaptiveIgnored').replaceAll('{d}', '${result.ignoredDays}'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         const SizedBox(height: Gap.l),
         Divider(color: scheme.outlineVariant, height: 1),
         const SizedBox(height: Gap.l),
