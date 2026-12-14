@@ -308,9 +308,21 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _chartCard(theme, S.chartE1rm, trend.e1rmSeries),
+        _chartCard(
+          theme,
+          S.chartE1rm,
+          trend.e1rmSeries,
+          trend.points,
+          unit: S.kgCol,
+        ),
         const SizedBox(height: Gap.l),
-        _chartCard(theme, S.chartVolume, trend.volumeSeries),
+        _chartCard(
+          theme,
+          S.chartVolume,
+          trend.volumeSeries,
+          trend.points,
+          unit: S.kgCol,
+        ),
         if (_best != null) ...[
           const SizedBox(height: Gap.l),
           SectionCard(
@@ -331,27 +343,156 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     );
   }
 
-  Widget _chartCard(ThemeData theme, String title, List<double> values) {
+  Widget _chartCard(
+    ThemeData theme,
+    String title,
+    List<double> values,
+    List<TrendPoint> points, {
+    String unit = '',
+  }) {
+    if (values.isEmpty) {
+      return SectionCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: theme.textTheme.titleSmall),
+            const SizedBox(height: Gap.s),
+            Text(
+              S.chartEmpty,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    if (values.length < 2) {
+      return SectionCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: theme.textTheme.titleSmall),
+            const SizedBox(height: Gap.s),
+            Text(
+              '${values.first.round()} $unit',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              S.chartNeedsTwo,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    var low = values.reduce((a, b) => a < b ? a : b);
+    var high = values.reduce((a, b) => a > b ? a : b);
+    if (high - low < 1) {
+      low -= 1;
+      high += 1;
+    }
+    final pad = (high - low) * 0.12;
+    final step = (high - low + pad * 2) / 2;
+    String dayLabel(String date) => date.length >= 10
+        ? '${date.substring(8, 10)}/${date.substring(5, 7)}'
+        : date;
+
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: theme.textTheme.titleSmall),
+          Row(
+            children: [
+              Expanded(child: Text(title, style: theme.textTheme.titleSmall)),
+              Text(
+                '${values.last.round()} $unit',
+                style: theme.textTheme.titleSmall,
+              ),
+            ],
+          ),
           const SizedBox(height: Gap.s),
           SizedBox(
-            height: 160,
+            height: 170,
             child: LineChart(
               LineChartData(
-                gridData: const FlGridData(show: false),
+                minY: low - pad,
+                maxY: high + pad,
+                gridData: FlGridData(
+                  show: true,
+                  drawVerticalLine: false,
+                  horizontalInterval: step,
+                  getDrawingHorizontalLine: (_) => FlLine(
+                    color: theme.colorScheme.outlineVariant,
+                    strokeWidth: 0.6,
+                  ),
+                ),
                 borderData: FlBorderData(show: false),
-                titlesData: const FlTitlesData(show: false),
+                titlesData: FlTitlesData(
+                  topTitles: const AxisTitles(),
+                  rightTitles: const AxisTitles(),
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      reservedSize: 40,
+                      interval: step,
+                      getTitlesWidget: (value, meta) => Text(
+                        value.round().toString(),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontSize: 10,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      reservedSize: 22,
+                      interval: 1,
+                      getTitlesWidget: (value, meta) {
+                        final i = value.round();
+                        if (i != 0 && i != values.length - 1) {
+                          return const SizedBox.shrink();
+                        }
+                        if (i < 0 || i >= points.length) {
+                          return const SizedBox.shrink();
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            dayLabel(points[i].date),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontSize: 10,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
                 lineTouchData: const LineTouchData(enabled: false),
                 lineBarsData: [
                   LineChartBarData(
                     isCurved: true,
+                    curveSmoothness: 0.25,
                     barWidth: 3,
                     color: theme.colorScheme.primary,
-                    dotData: const FlDotData(show: false),
+                    dotData: FlDotData(
+                      show: true,
+                      getDotPainter: (spot, percent, bar, index) =>
+                          FlDotCirclePainter(
+                            radius: 3.5,
+                            color: theme.colorScheme.primary,
+                            strokeWidth: 2,
+                            strokeColor: theme.colorScheme.surface,
+                          ),
+                    ),
                     belowBarData: BarAreaData(
                       show: true,
                       color: theme.colorScheme.primary.withValues(alpha: 0.12),

@@ -4,8 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sahha/features/gym/rest_timer.dart';
 
 void main() {
-  testWidgets('starting the rest timer schedules the background alert',
-      (tester) async {
+  testWidgets('starting the rest timer schedules the background alert', (
+    tester,
+  ) async {
     final calls = <MethodCall>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('dev.sahha.sahha/rest'),
@@ -16,8 +17,11 @@ void main() {
     );
 
     final key = GlobalKey<RestTimerState>();
-    await tester
-        .pumpWidget(MaterialApp(home: Scaffold(body: RestTimer(key: key))));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: RestTimer(key: key)),
+      ),
+    );
 
     key.currentState!.startTimer(3);
     await tester.pump();
@@ -37,7 +41,9 @@ void main() {
     await tester.pump();
     expect(calls.map((c) => c.method), contains('cancel'));
 
-    tester.binding.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('dev.sahha.sahha/rest'), null);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('dev.sahha.sahha/rest'),
+      null,
+    );
   });
 }

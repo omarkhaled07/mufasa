@@ -98,6 +98,8 @@ class S {
   static String get streakCalendar => t('streakCalendar');
   static String get checkInTitle => t('checkInTitle');
   static String get weekReview => t('weekReview');
+  static String get chartNeedsTwo => t('chartNeedsTwo');
+  static String get chartEmpty => t('chartEmpty');
   static String get tabAbout => t('tabAbout');
   static String get tabHistory => t('tabHistory');
   static String get tabProgress => t('tabProgress');
@@ -373,6 +375,8 @@ class S {
   'streakCalendar': 'Streak calendar',
   'checkInTitle': 'How did last week feel?',
   'weekReview': 'This week',
+  'chartEmpty': 'No sessions logged yet',
+  'chartNeedsTwo': 'One session logged. The trend starts once there are two.',
   'sessionVolume': 'volume',
   'bodyBack': 'Back',
   'bodyFront': 'Front',
@@ -723,6 +727,8 @@ class S {
   'streakCalendar': 'تقويم الالتزام',
   'checkInTitle': 'الأسبوع اللي فات كان عامل إيه؟',
   'weekReview': 'الأسبوع ده',
+  'chartEmpty': 'لسه مفيش تمرينات مسجلة',
+  'chartNeedsTwo': 'فيه تمرينة واحدة مسجلة. التطور بيبان بعد التانية.',
   'sessionVolume': 'حجم',
   'bodyBack': 'خلف',
   'bodyFront': 'أمام',

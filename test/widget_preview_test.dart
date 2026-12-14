@@ -75,8 +75,9 @@ class _Ring extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final stroke = size.shortestSide * 0.11;
     final rect = Rect.fromCircle(
-        center: size.center(Offset.zero),
-        radius: (size.shortestSide - stroke) / 2);
+      center: size.center(Offset.zero),
+      radius: (size.shortestSide - stroke) / 2,
+    );
     final track = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
@@ -124,54 +125,68 @@ class _WidgetMock extends StatelessWidget {
     ];
     final ratio = (eaten / goal).clamp(0.0, 1.0);
 
-    Widget ring(double font) => Stack(alignment: Alignment.center, children: [
-          Positioned.fill(
-              child: CustomPaint(painter: _Ring(palette, ratio))),
-          Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('$left',
-                style: TextStyle(
-                    fontSize: font,
-                    fontWeight: FontWeight.w700,
-                    color: palette.ink)),
-            Text(t('left', 'متبقي'),
-                style: TextStyle(fontSize: compact ? 8 : 10, color: palette.ink2)),
-          ]),
-        ]);
+    Widget ring(double font) => Stack(
+      alignment: Alignment.center,
+      children: [
+        Positioned.fill(child: CustomPaint(painter: _Ring(palette, ratio))),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '$left',
+              style: TextStyle(
+                fontSize: font,
+                fontWeight: FontWeight.w700,
+                color: palette.ink,
+              ),
+            ),
+            Text(
+              t('left', 'متبقي'),
+              style: TextStyle(fontSize: compact ? 8 : 10, color: palette.ink2),
+            ),
+          ],
+        ),
+      ],
+    );
 
     Widget macroLine((String, int, int, Color) m) => Padding(
-          padding: EdgeInsets.only(top: compact ? 2 : 3),
-          child: Row(children: [
-            Expanded(
-              child: Text(m.$1,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: compact ? 9 : 10, color: palette.ink2)),
+      padding: EdgeInsets.only(top: compact ? 2 : 3),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              m.$1,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: compact ? 9 : 10, color: palette.ink2),
             ),
-            if (!compact) ...[
-              SizedBox(
-                width: 52,
-                height: 5,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: (m.$2 / m.$3).clamp(0.0, 1.0),
-                    minHeight: 5,
-                    backgroundColor: palette.track,
-                    valueColor: AlwaysStoppedAnimation<Color>(m.$4),
-                  ),
+          ),
+          if (!compact) ...[
+            SizedBox(
+              width: 52,
+              height: 5,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: LinearProgressIndicator(
+                  value: (m.$2 / m.$3).clamp(0.0, 1.0),
+                  minHeight: 5,
+                  backgroundColor: palette.track,
+                  valueColor: AlwaysStoppedAnimation<Color>(m.$4),
                 ),
               ),
-              const SizedBox(width: 6),
-            ],
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Text('${m.$2} / ${m.$3}',
-                  style: TextStyle(
-                      fontSize: compact ? 9 : 10, color: palette.ink2)),
             ),
-          ]),
-        );
+            const SizedBox(width: 6),
+          ],
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text(
+              '${m.$2} / ${m.$3}',
+              style: TextStyle(fontSize: compact ? 9 : 10, color: palette.ink2),
+            ),
+          ),
+        ],
+      ),
+    );
 
     final body = Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -186,11 +201,17 @@ class _WidgetMock extends StatelessWidget {
             children: [
               Directionality(
                 textDirection: TextDirection.ltr,
-                child: Text(compact ? '$eaten / $goal' : '$eaten / $goal ${t('kcal', 'سعرات')}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: compact ? 9 : 10, color: palette.ink2)),
+                child: Text(
+                  compact
+                      ? '$eaten / $goal'
+                      : '$eaten / $goal ${t('kcal', 'سعرات')}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: compact ? 9 : 10,
+                    color: palette.ink2,
+                  ),
+                ),
               ),
               ...macros.map(macroLine),
             ],
@@ -213,57 +234,75 @@ class _WidgetMock extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(children: [
-              Image.asset('assets/logo.png',
-                  width: compact ? 14 : 18, height: compact ? 14 : 18),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(t('Mufasa', 'موفاسا'),
+            Row(
+              children: [
+                Image.asset(
+                  'assets/logo.png',
+                  width: compact ? 14 : 18,
+                  height: compact ? 14 : 18,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    t('Mufasa', 'موفاسا'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: compact ? 11 : 13,
-                        fontWeight: FontWeight.w700,
-                        color: palette.ink)),
-              ),
-            ]),
+                      fontSize: compact ? 11 : 13,
+                      fontWeight: FontWeight.w700,
+                      color: palette.ink,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             SizedBox(height: compact ? 4 : 6),
             Expanded(child: body),
             if (!compact) ...[
               const SizedBox(height: 8),
-              Row(children: [
-                Expanded(
-                  child: Container(
-                    height: 32,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      height: 32,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
                         color: palette.primary,
-                        borderRadius: BorderRadius.circular(12)),
-                    child: Text(t('Add meal', 'أكلة جديدة'),
-                        maxLines: 1,
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: palette.onPrimary)),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Container(
-                    height: 32,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: palette.stroke)),
-                    child: Text(t('Start workout', 'ابدأ تمرين'),
+                      ),
+                      child: Text(
+                        t('Add meal', 'أكلة جديدة'),
                         maxLines: 1,
                         style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: palette.ink)),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: palette.onPrimary,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ]),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Container(
+                      height: 32,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: palette.stroke),
+                      ),
+                      child: Text(
+                        t('Start workout', 'ابدأ تمرين'),
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: palette.ink,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ],
         ),
@@ -278,18 +317,22 @@ void main() {
     await _font('Roboto', [
       '$mf/Roboto-Regular.ttf',
       '$mf/Roboto-Medium.ttf',
-      '$mf/Roboto-Bold.ttf'
+      '$mf/Roboto-Bold.ttf',
     ]);
     await _font('MaterialIcons', ['$mf/MaterialIcons-Regular.otf']);
     const n = '/usr/share/fonts/truetype/noto/NotoSansArabic-';
-    await _font('NotoArabic',
-        ['${n}Regular.ttf', '${n}SemiBold.ttf', '${n}Bold.ttf']);
+    await _font('NotoArabic', [
+      '${n}Regular.ttf',
+      '${n}SemiBold.ttf',
+      '${n}Bold.ttf',
+    ]);
   });
 
   Future<void> shoot(WidgetTester tester, String name) async {
     await tester.pumpAndSettle();
     final boundary = tester.firstRenderObject<RenderRepaintBoundary>(
-        find.byKey(const ValueKey('shot')));
+      find.byKey(const ValueKey('shot')),
+    );
     await tester.runAsync(() async {
       final image = await boundary.toImage(pixelRatio: 2.4);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -303,33 +346,32 @@ void main() {
     required bool compact,
     required double width,
     required double height,
-  }) =>
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          fontFamily: 'Roboto',
-          fontFamilyFallback: const ['NotoArabic'],
-          scaffoldBackgroundColor: palette.ground,
-        ),
-        home: Scaffold(
-          body: Center(
-            child: RepaintBoundary(
-              key: const ValueKey('shot'),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: _WidgetMock(
-                  palette: palette,
-                  arabic: arabic,
-                  compact: compact,
-                  width: width,
-                  height: height,
-                ),
-              ),
+  }) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+      useMaterial3: true,
+      fontFamily: 'Roboto',
+      fontFamilyFallback: const ['NotoArabic'],
+      scaffoldBackgroundColor: palette.ground,
+    ),
+    home: Scaffold(
+      body: Center(
+        child: RepaintBoundary(
+          key: const ValueKey('shot'),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: _WidgetMock(
+              palette: palette,
+              arabic: arabic,
+              compact: compact,
+              width: width,
+              height: height,
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 
   // The size the vivo launcher gave it: about 334 x 168 dp.
   const wideW = 334.0;
@@ -337,45 +379,57 @@ void main() {
 
   testWidgets('wide ar dark', (tester) async {
     await tester.binding.setSurfaceSize(const Size(400, 220));
-    await tester.pumpWidget(harness(
+    await tester.pumpWidget(
+      harness(
         palette: _Palette.dark,
         arabic: true,
         compact: false,
         width: wideW,
-        height: wideH));
+        height: wideH,
+      ),
+    );
     await shoot(tester, 'widget_ar_dark');
   });
 
   testWidgets('wide ar light', (tester) async {
     await tester.binding.setSurfaceSize(const Size(400, 220));
-    await tester.pumpWidget(harness(
+    await tester.pumpWidget(
+      harness(
         palette: _Palette.light,
         arabic: true,
         compact: false,
         width: wideW,
-        height: wideH));
+        height: wideH,
+      ),
+    );
     await shoot(tester, 'widget_ar_light');
   });
 
   testWidgets('wide en light', (tester) async {
     await tester.binding.setSurfaceSize(const Size(400, 220));
-    await tester.pumpWidget(harness(
+    await tester.pumpWidget(
+      harness(
         palette: _Palette.light,
         arabic: false,
         compact: false,
         width: wideW,
-        height: wideH));
+        height: wideH,
+      ),
+    );
     await shoot(tester, 'widget_en_light');
   });
 
   testWidgets('compact ar dark', (tester) async {
     await tester.binding.setSurfaceSize(const Size(220, 180));
-    await tester.pumpWidget(harness(
+    await tester.pumpWidget(
+      harness(
         palette: _Palette.dark,
         arabic: true,
         compact: true,
         width: 160,
-        height: 110));
+        height: 110,
+      ),
+    );
     await shoot(tester, 'widget_compact_ar_dark');
   });
 }

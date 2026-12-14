@@ -8,19 +8,23 @@ final DateTime _today = DateTime(2026, 12, 5);
 
 /// Oldest first, ending today.
 List<DayCalories> _days(List<double> values) => [
-      for (var i = 0; i < values.length; i++)
-        DayCalories(
-          dateKey(_today.subtract(Duration(days: values.length - 1 - i))),
-          values[i],
-        ),
-    ];
+  for (var i = 0; i < values.length; i++)
+    DayCalories(
+      dateKey(_today.subtract(Duration(days: values.length - 1 - i))),
+      values[i],
+    ),
+];
 
-WeightEntry _w(int daysAgo, double kg) =>
-    WeightEntry(date: dateKey(_today.subtract(Duration(days: daysAgo))), kg: kg);
+WeightEntry _w(int daysAgo, double kg) => WeightEntry(
+  date: dateKey(_today.subtract(Duration(days: daysAgo))),
+  kg: kg,
+);
 
-List<DayCalories> _steady(
-        {double kcal = 2000, int zeros = 0, int length = 21}) =>
-    _days([for (var i = 0; i < length; i++) i < zeros ? 0.0 : kcal]);
+List<DayCalories> _steady({
+  double kcal = 2000,
+  int zeros = 0,
+  int length = 21,
+}) => _days([for (var i = 0; i < length; i++) i < zeros ? 0.0 : kcal]);
 
 void main() {
   const settings = AppSettings(
@@ -67,8 +71,7 @@ void main() {
     );
 
     expect(result.ready, isTrue);
-    expect(
-        (result.targetTraining! - result.targetRest!).round(), 200);
+    expect((result.targetTraining! - result.targetRest!).round(), 200);
   });
 
   test('too few logged days means no goal change', () {
@@ -111,9 +114,7 @@ void main() {
   });
 
   test('days under 600 kcal are treated as not logged', () {
-    final values = [
-      for (var i = 0; i < 21; i++) i < 5 ? 300.0 : 2000.0,
-    ];
+    final values = [for (var i = 0; i < 21; i++) i < 5 ? 300.0 : 2000.0];
     final result = computeAdaptive(
       days: _days(values),
       weights: [_w(20, 100.0), _w(1, 100.0)],
@@ -130,7 +131,10 @@ void main() {
       days: _steady(),
       weights: [_w(20, 100.0), _w(1, 100.0)],
       settings: settings.copyWith(
-          goalMode: 'maintain', calorieGoal: 2050, restCalorieGoal: 1850),
+        goalMode: 'maintain',
+        calorieGoal: 2050,
+        restCalorieGoal: 1850,
+      ),
       now: _today,
     );
 
@@ -155,7 +159,10 @@ void main() {
       days: _steady(kcal: 1200),
       weights: [_w(20, 100.0), _w(1, 100.0)],
       settings: settings.copyWith(
-          calorieGoal: 1300, restCalorieGoal: 1200, goalPace: 'fast'),
+        calorieGoal: 1300,
+        restCalorieGoal: 1200,
+        goalPace: 'fast',
+      ),
       now: _today,
     );
 
@@ -168,10 +175,11 @@ void main() {
       days: _steady(),
       weights: [_w(20, 100.0), _w(1, 100.0)],
       settings: settings.copyWith(
-          goalMode: 'lose',
-          goalPace: 'fast',
-          calorieGoal: 2400,
-          restCalorieGoal: 2200),
+        goalMode: 'lose',
+        goalPace: 'fast',
+        calorieGoal: 2400,
+        restCalorieGoal: 2200,
+      ),
       now: _today,
     );
 
@@ -185,15 +193,26 @@ void main() {
     final days = [
       for (var i = 20; i >= 0; i--)
         DayCalories(
-            dateKey(now.subtract(Duration(days: i))),
-            i == 3 ? 300 : 2200),
+          dateKey(now.subtract(Duration(days: i))),
+          i == 3 ? 300 : 2200,
+        ),
     ];
     final weights = [
-      WeightEntry(date: dateKey(now.subtract(const Duration(days: 20))), kg: 84),
-      WeightEntry(date: dateKey(now.subtract(const Duration(days: 5))), kg: 83.4),
+      WeightEntry(
+        date: dateKey(now.subtract(const Duration(days: 20))),
+        kg: 84,
+      ),
+      WeightEntry(
+        date: dateKey(now.subtract(const Duration(days: 5))),
+        kg: 83.4,
+      ),
     ];
     final result = computeAdaptive(
-        days: days, weights: weights, settings: AppSettings.defaults, now: now);
+      days: days,
+      weights: weights,
+      settings: AppSettings.defaults,
+      now: now,
+    );
     expect(result.ignoredDays, 1);
     expect(result.loggedDays, 20);
   });

@@ -1,23 +1,27 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sahha/services/barcode_lookup.dart';
 
-Map<String, dynamic> _response(Map<String, dynamic> product, {int status = 1}) =>
-    {'status': status, 'product': product};
+Map<String, dynamic> _response(
+  Map<String, dynamic> product, {
+  int status = 1,
+}) => {'status': status, 'product': product};
 
 void main() {
   test('reads per-100 g values from an Open Food Facts answer', () {
-    final product = BarcodeProduct.fromJson(_response({
-      'code': '3017620422003',
-      'product_name': 'Nutella',
-      'brands': 'Ferrero, Nutella',
-      'quantity': '400 g',
-      'nutriments': {
-        'energy-kcal_100g': 539,
-        'proteins_100g': 6.3,
-        'carbohydrates_100g': 57.5,
-        'fat_100g': 30.9,
-      },
-    }));
+    final product = BarcodeProduct.fromJson(
+      _response({
+        'code': '3017620422003',
+        'product_name': 'Nutella',
+        'brands': 'Ferrero, Nutella',
+        'quantity': '400 g',
+        'nutriments': {
+          'energy-kcal_100g': 539,
+          'proteins_100g': 6.3,
+          'carbohydrates_100g': 57.5,
+          'fat_100g': 30.9,
+        },
+      }),
+    );
 
     expect(product, isNotNull);
     expect(product!.name, 'Nutella');
@@ -30,22 +34,26 @@ void main() {
   });
 
   test('falls back to kilojoules when kcal is missing', () {
-    final product = BarcodeProduct.fromJson(_response({
-      'code': '123',
-      'product_name': 'Juice',
-      'nutriments': {'energy_100g': 209.2, 'carbohydrates_100g': 12},
-    }));
+    final product = BarcodeProduct.fromJson(
+      _response({
+        'code': '123',
+        'product_name': 'Juice',
+        'nutriments': {'energy_100g': 209.2, 'carbohydrates_100g': 12},
+      }),
+    );
 
     expect(product!.calories, closeTo(50, 0.5));
   });
 
   test('uses the Arabic name when there is no English one', () {
-    final product = BarcodeProduct.fromJson(_response({
-      'code': '6221035001',
-      'product_name': '',
-      'product_name_ar': 'جبنة بيضاء',
-      'nutriments': {'energy-kcal_100g': 250, 'fat_100g': 20},
-    }));
+    final product = BarcodeProduct.fromJson(
+      _response({
+        'code': '6221035001',
+        'product_name': '',
+        'product_name_ar': 'جبنة بيضاء',
+        'nutriments': {'energy-kcal_100g': 250, 'fat_100g': 20},
+      }),
+    );
 
     expect(product!.name, 'جبنة بيضاء');
     expect(product.label, 'جبنة بيضاء');
@@ -56,19 +64,23 @@ void main() {
   });
 
   test('a product with no nutrition at all is skipped', () {
-    final product = BarcodeProduct.fromJson(_response({
-      'code': '999',
-      'product_name': 'Mystery',
-      'nutriments': {'salt_100g': 1.2},
-    }));
+    final product = BarcodeProduct.fromJson(
+      _response({
+        'code': '999',
+        'product_name': 'Mystery',
+        'nutriments': {'salt_100g': 1.2},
+      }),
+    );
     expect(product, isNull);
   });
 
   test('a product with no name is skipped', () {
-    final product = BarcodeProduct.fromJson(_response({
-      'code': '998',
-      'nutriments': {'energy-kcal_100g': 100},
-    }));
+    final product = BarcodeProduct.fromJson(
+      _response({
+        'code': '998',
+        'nutriments': {'energy-kcal_100g': 100},
+      }),
+    );
     expect(product, isNull);
   });
 

@@ -36,7 +36,11 @@ void main() {
   });
 
   test('an empty week does not divide by zero', () {
-    final review = buildWeekReview(days: const [], weights: const [], workouts: 0);
+    final review = buildWeekReview(
+      days: const [],
+      weights: const [],
+      workouts: 0,
+    );
     expect(review.daysLogged, 0);
     expect(review.avgCalories, 0);
     expect(review.avgProtein, 0);

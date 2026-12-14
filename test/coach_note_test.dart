@@ -25,10 +25,14 @@ void main() {
   });
 
   test('the language line follows the app language', () {
-    expect(buildCoachSummary(review: review, language: 'ar'),
-        contains('Egyptian Arabic'));
-    expect(buildCoachSummary(review: review, language: 'en'),
-        contains('English'));
+    expect(
+      buildCoachSummary(review: review, language: 'ar'),
+      contains('Egyptian Arabic'),
+    );
+    expect(
+      buildCoachSummary(review: review, language: 'en'),
+      contains('English'),
+    );
   });
 
   test('the prompt asks for three sentences and forbids invention', () {

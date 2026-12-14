@@ -669,8 +669,7 @@ void main() {
             .writeAsBytesSync(data!.buffer.asUint8List());
       });
       // The lower half of the About tab: body map, alternatives, how-to.
-      await tester.drag(
-          find.byType(ListView).first, const Offset(0, -520));
+      await tester.drag(find.byType(ListView).first, const Offset(0, -520));
       await tester.pump(const Duration(milliseconds: 500));
       final bAbout = tester.firstRenderObject<RenderRepaintBoundary>(
         find.byKey(const ValueKey('shot')),
@@ -843,8 +842,10 @@ class _FakeGym extends GymState {
                 workoutId: i,
                 exerciseId: exerciseId,
                 setIndex: k,
-                reps: 12,
-                weightKg: 17.5 - i * 2.5,
+                // Uneven on purpose: a real week is not a straight line.
+                reps: [12, 10, 11, 9][i] - k,
+                weightKg: [17.5, 15, 16.25, 12.5][i] - k * 1.25,
+                done: k == 0,
               ),
           ],
         ),

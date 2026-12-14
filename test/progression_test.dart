@@ -3,7 +3,12 @@ import 'package:sahha/data/models.dart';
 import 'package:sahha/data/progression.dart';
 
 WorkoutSet _s(int index, double kg, int reps) => WorkoutSet(
-    workoutId: 1, exerciseId: 5, setIndex: index, weightKg: kg, reps: reps);
+  workoutId: 1,
+  exerciseId: 5,
+  setIndex: index,
+  weightKg: kg,
+  reps: reps,
+);
 
 void main() {
   test('every set at target adds 2.5 kg on the lightest set', () {
@@ -29,7 +34,10 @@ void main() {
 
   test('nothing to suggest without a previous session or a target', () {
     expect(suggestProgression(previous: const [], targetReps: 10), isNull);
-    expect(suggestProgression(previous: [_s(0, 80, 10)], targetReps: 0), isNull);
+    expect(
+      suggestProgression(previous: [_s(0, 80, 10)], targetReps: 0),
+      isNull,
+    );
   });
 
   test('a session above target still steps by one increment', () {

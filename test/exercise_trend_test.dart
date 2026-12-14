@@ -84,4 +84,39 @@ void main() {
     expect(trend.records.maxReps, 15);
     expect(trend.records.maxRepsDate, '2026-12-05');
   });
+
+  test('session volume counts unticked sets too', () {
+    final session = ExerciseSession(
+      workoutId: 1,
+      date: '2026-12-12',
+      startedAt: '',
+      sets: [
+        WorkoutSet(
+          workoutId: 1,
+          exerciseId: 1,
+          setIndex: 0,
+          weightKg: 17.5,
+          reps: 12,
+          done: true,
+        ),
+        WorkoutSet(
+          workoutId: 1,
+          exerciseId: 1,
+          setIndex: 1,
+          weightKg: 15,
+          reps: 12,
+        ),
+        WorkoutSet(
+          workoutId: 1,
+          exerciseId: 1,
+          setIndex: 2,
+          weightKg: 12.5,
+          reps: 12,
+        ),
+      ],
+    );
+    expect(session.volume, closeTo(540, 0.01));
+    final trend = buildExerciseTrend([session]);
+    expect(trend.points.single.volume, closeTo(540, 0.01));
+  });
 }

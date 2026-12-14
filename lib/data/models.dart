@@ -221,8 +221,10 @@ class ExerciseSession {
   final String startedAt;
   final List<WorkoutSet> sets;
 
-  double get volume =>
-      sets.fold(0, (sum, s) => sum + (s.done ? s.weightKg * s.reps : 0));
+  /// Volume of the whole session: weight times reps over every set. The done
+  /// tick is a reminder while training, not a filter: a finished session counts
+  /// all its sets, the same way the records and the weekly volume do.
+  double get volume => sets.fold(0, (sum, s) => sum + s.weightKg * s.reps);
 }
 
 class Routine {

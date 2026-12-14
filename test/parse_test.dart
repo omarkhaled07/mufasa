@@ -19,8 +19,9 @@ void main() {
     final service = VisionService(apiKey: '');
     expect(
       () => service.estimateMeal(Uint8List(0)),
-      throwsA(isA<ScanException>()
-          .having((e) => e.kind, 'kind', ScanErrorKind.noKey)),
+      throwsA(
+        isA<ScanException>().having((e) => e.kind, 'kind', ScanErrorKind.noKey),
+      ),
     );
   });
 
@@ -31,8 +32,11 @@ void main() {
     };
     for (final routine in ArnoldProgram.routines) {
       for (final item in routine.items) {
-        expect(names.contains(item.exerciseEn), isTrue,
-            reason: 'missing exercise: ${item.exerciseEn}');
+        expect(
+          names.contains(item.exerciseEn),
+          isTrue,
+          reason: 'missing exercise: ${item.exerciseEn}',
+        );
       }
     }
     expect(ArnoldProgram.routines.length, 5);
@@ -59,7 +63,15 @@ void main() {
   test('new 0.4.0 strings exist in both languages', () {
     for (final lang in ['en', 'ar']) {
       S.setLang(lang);
-      for (final k in ['supersetLabel', 'repeatLast', 'bodyWeight', 'deloadBody', 'wd1', 'wd7', 'restDayTag']) {
+      for (final k in [
+        'supersetLabel',
+        'repeatLast',
+        'bodyWeight',
+        'deloadBody',
+        'wd1',
+        'wd7',
+        'restDayTag',
+      ]) {
         expect(S.t(k), isNot(k), reason: '$lang missing $k');
       }
     }

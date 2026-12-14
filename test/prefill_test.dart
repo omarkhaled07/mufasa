@@ -2,7 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sahha/data/models.dart';
 
 WorkoutSet _set(int index, double kg, int reps) => WorkoutSet(
-    workoutId: 1, exerciseId: 7, setIndex: index, weightKg: kg, reps: reps);
+  workoutId: 1,
+  exerciseId: 7,
+  setIndex: index,
+  weightKg: kg,
+  reps: reps,
+);
 
 void main() {
   test('a new set opens with the same set number from last session', () {
