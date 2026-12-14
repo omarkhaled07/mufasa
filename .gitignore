@@ -49,3 +49,6 @@ app.*.map.json
 
 # Third-party exercise demo images: kept on the build machine only.
 assets/exercise_media/*.jpg
+
+# Local signing config (paths only, never committed)
+android/key.properties
