@@ -22,7 +22,7 @@ class ExerciseInfo {
   final int images;
 
   List<String> get imagePaths => [
-    for (var i = 0; i < images; i++) 'assets/exercises/${id}_$i.jpg',
+    for (var i = 0; i < images; i++) 'assets/exercise_media/${id}_$i.jpg',
   ];
 
   factory ExerciseInfo.fromJson(Map<String, dynamic> j) => ExerciseInfo(

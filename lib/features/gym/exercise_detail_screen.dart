@@ -2,6 +2,8 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../data/exercise_info.dart';
+import '../../data/exercise_trend.dart';
 import '../../data/models.dart';
 import '../../l10n/app_strings.dart';
 import '../../l10n/labels.dart';
@@ -9,11 +11,12 @@ import '../../services/exercise_photos.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
-import '../../data/exercise_info.dart';
+import 'body_map.dart';
 import 'exercise_edit_dialog.dart';
 import 'exercise_guide.dart';
 
-/// One exercise: best set, progress chart and every past session.
+/// Everything about one exercise, in four tabs: what it is, what he has done,
+/// how it is trending, and the records.
 class ExerciseDetailScreen extends StatefulWidget {
   const ExerciseDetailScreen({super.key, required this.exercise});
 
@@ -27,8 +30,9 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   late Exercise _exercise;
   List<ExerciseSession> _sessions = [];
   WorkoutSet? _best;
-  bool _loading = true;
   ExerciseInfo? _info;
+  ExerciseTrend? _trend;
+  bool _loading = true;
 
   @override
   void initState() {
@@ -39,27 +43,21 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
 
   Future<void> _load() async {
     final gym = context.read<GymState>();
-    // Always the live library row, so every entry point shows the same data.
     final fresh = await gym.exerciseById(_exercise.id!);
     if (fresh != null) _exercise = fresh;
     final sessions = await gym.sessionsFor(_exercise.id!);
     final best = await gym.bestSetFor(_exercise.id!);
-    final info = (_exercise.guideKey == null ? null : await ExerciseGuide.forName(_exercise.guideKey!));
+    final info = _exercise.guideKey == null
+        ? null
+        : await ExerciseGuide.forName(_exercise.guideKey!);
     if (!mounted) return;
     setState(() {
       _sessions = sessions;
       _best = best;
       _info = info;
+      _trend = buildExerciseTrend(sessions);
       _loading = false;
     });
-  }
-
-  double _topWeight(ExerciseSession session) {
-    var top = 0.0;
-    for (final set in session.sets) {
-      if (set.weightKg > top) top = set.weightKg;
-    }
-    return top;
   }
 
   Future<void> _edit() async {
@@ -82,11 +80,13 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
         title: Text(S.deleteExerciseBody),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(S.cancel)),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(S.cancel),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(S.delete)),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(S.delete),
+          ),
         ],
       ),
     );
@@ -100,98 +100,362 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     }
   }
 
+  /// Guide muscle names to the zones the body map draws.
+  static const Map<String, String> _zones = {
+    'chest': 'chest',
+    'abdominals': 'abs',
+    'shoulders': 'shoulders',
+    'traps': 'shoulders',
+    'neck': 'shoulders',
+    'biceps': 'biceps',
+    'forearms': 'biceps',
+    'triceps': 'triceps',
+    'lats': 'back',
+    'middle back': 'back',
+    'lower back': 'back',
+    'glutes': 'glutes',
+    'quadriceps': 'legs',
+    'hamstrings': 'legs',
+    'adductors': 'legs',
+    'abductors': 'legs',
+    'calves': 'calves',
+  };
+
+  Set<String> _zoneSet(List<String> muscles) => {
+    for (final m in muscles)
+      if (_zones[m] != null) _zones[m]!,
+  };
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final chartSessions = _sessions.reversed.toList();
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(exerciseName(_exercise)),
-        actions: [
-          IconButton(icon: const Icon(Icons.edit_outlined), onPressed: _edit),
-          IconButton(
-              icon: const Icon(Icons.delete_outline), onPressed: _delete),
-        ],
+    return DefaultTabController(
+      length: 4,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(exerciseName(_exercise)),
+          actions: [
+            IconButton(icon: const Icon(Icons.edit_outlined), onPressed: _edit),
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              onPressed: _delete,
+            ),
+          ],
+          bottom: TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            tabs: [
+              Tab(text: S.tabAbout),
+              Tab(text: S.tabHistory),
+              Tab(text: S.tabProgress),
+              Tab(text: S.tabRecords),
+            ],
+          ),
+        ),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : TabBarView(
+                children: [
+                  _about(theme),
+                  _history(theme),
+                  _progress(theme),
+                  _records(theme),
+                ],
+              ),
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                ExerciseMedia(info: _info, photoPath: _exercise.photoPath),
-                const SizedBox(height: Gap.l),
-                SectionCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(exerciseName(_exercise),
-                          style: theme.textTheme.titleLarge),
-                      const SizedBox(height: 2),
-                      Text(S.isAr ? _exercise.nameEn : _exercise.nameAr,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant)),
-                      const SizedBox(height: 4),
-                      Text(
-                          '${S.muscle(_exercise.muscleGroup)} · ${equipmentLabel(_exercise.equipment)}',
-                          style: theme.textTheme.bodySmall),
-                      const SizedBox(height: 12),
-                      if (_best != null)
-                        Text(
-                          '${S.bestSet}: ${_fmt(_best!.weightKg)} ${S.kgCol} × ${_best!.reps}',
-                          style: theme.textTheme.titleSmall,
-                        )
-                      else
-                        Text(S.noExerciseHistory),
-                    ],
-                  ),
+    );
+  }
+
+  Widget _about(ThemeData theme) {
+    final primary = _zoneSet(_info?.primary ?? const []);
+    final secondary = _zoneSet(_info?.secondary ?? const [])
+      ..removeAll(primary);
+    final gym = context.watch<GymState>();
+    final alternatives = gym.exercises
+        .where(
+          (e) => e.id != _exercise.id && e.muscleGroup == _exercise.muscleGroup,
+        )
+        .take(6)
+        .toList();
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        ExerciseMedia(info: _info, photoPath: _exercise.photoPath),
+        const SizedBox(height: Gap.l),
+        SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(exerciseName(_exercise), style: theme.textTheme.titleLarge),
+              const SizedBox(height: 2),
+              Text(
+                S.isAr ? _exercise.nameEn : _exercise.nameAr,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
-                const SizedBox(height: Gap.l),
-                ExerciseGuideSections(exercise: _exercise, info: _info),
-                const SizedBox(height: Gap.l),
-                if (chartSessions.length > 1) ...[
-                  const SizedBox(height: 16),
-                  Text(S.exerciseHistory, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  SectionCard(
-                    child: SizedBox(
-                      height: 180,
-                      child: LineChart(LineChartData(
-                        gridData: const FlGridData(show: false),
-                        borderData: FlBorderData(show: false),
-                        titlesData: const FlTitlesData(
-                          topTitles: AxisTitles(),
-                          rightTitles: AxisTitles(),
-                          bottomTitles: AxisTitles(),
-                          leftTitles: AxisTitles(),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${S.muscle(_exercise.muscleGroup)} · ${equipmentLabel(_exercise.equipment)}',
+                style: theme.textTheme.bodySmall,
+              ),
+              const SizedBox(height: 12),
+              if (_best != null)
+                Text(
+                  '${S.bestSet}: ${_fmt(_best!.weightKg)} ${S.kgCol} × ${_best!.reps}',
+                  style: theme.textTheme.titleSmall,
+                )
+              else
+                Text(S.noExerciseHistory),
+            ],
+          ),
+        ),
+        if (primary.isNotEmpty || secondary.isNotEmpty) ...[
+          const SizedBox(height: Gap.l),
+          SectionCard(
+            child: BodyMap(primary: primary, secondary: secondary),
+          ),
+        ],
+        if (alternatives.isNotEmpty) ...[
+          const SizedBox(height: Gap.l),
+          SectionHeader(S.alternatives),
+          SizedBox(
+            height: 92,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: alternatives.length,
+              separatorBuilder: (_, __) => const SizedBox(width: Gap.s),
+              itemBuilder: (context, i) {
+                final alt = alternatives[i];
+                return SizedBox(
+                  width: 160,
+                  child: Card(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ExerciseDetailScreen(exercise: alt),
                         ),
-                        lineBarsData: [
-                          LineChartBarData(
-                            isCurved: true,
-                            barWidth: 3,
-                            color: theme.colorScheme.primary,
-                            spots: [
-                              for (var i = 0; i < chartSessions.length; i++)
-                                FlSpot(i.toDouble(), _topWeight(chartSessions[i])),
-                            ],
-                          ),
-                        ],
-                      )),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              exerciseName(alt),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              S.muscle(alt.muscleGroup),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                ],
-                const SizedBox(height: 16),
-                for (final session in _sessions) _sessionCard(context, session),
+                );
+              },
+            ),
+          ),
+        ],
+        const SizedBox(height: Gap.l),
+        ExerciseGuideSections(exercise: _exercise, info: _info),
+      ],
+    );
+  }
+
+  Widget _history(ThemeData theme) {
+    if (_sessions.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            S.noExerciseHistory,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium,
+          ),
+        ),
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [for (final s in _sessions) _sessionCard(theme, s)],
+    );
+  }
+
+  Widget _progress(ThemeData theme) {
+    final trend = _trend;
+    if (trend == null || trend.points.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            S.noExerciseHistory,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium,
+          ),
+        ),
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _chartCard(theme, S.chartE1rm, trend.e1rmSeries),
+        const SizedBox(height: Gap.l),
+        _chartCard(theme, S.chartVolume, trend.volumeSeries),
+        if (_best != null) ...[
+          const SizedBox(height: Gap.l),
+          SectionCard(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(S.bestSet, style: theme.textTheme.bodyMedium),
+                ),
+                Text(
+                  '${_fmt(_best!.weightKg)} ${S.kgCol} × ${_best!.reps}',
+                  style: theme.textTheme.titleSmall,
+                ),
               ],
             ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _chartCard(ThemeData theme, String title, List<double> values) {
+    return SectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: theme.textTheme.titleSmall),
+          const SizedBox(height: Gap.s),
+          SizedBox(
+            height: 160,
+            child: LineChart(
+              LineChartData(
+                gridData: const FlGridData(show: false),
+                borderData: FlBorderData(show: false),
+                titlesData: const FlTitlesData(show: false),
+                lineTouchData: const LineTouchData(enabled: false),
+                lineBarsData: [
+                  LineChartBarData(
+                    isCurved: true,
+                    barWidth: 3,
+                    color: theme.colorScheme.primary,
+                    dotData: const FlDotData(show: false),
+                    belowBarData: BarAreaData(
+                      show: true,
+                      color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                    ),
+                    spots: [
+                      for (var i = 0; i < values.length; i++)
+                        FlSpot(i.toDouble(), values[i]),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _records(ThemeData theme) {
+    final records = _trend?.records;
+    if (records == null || records.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            S.recNone,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium,
+          ),
+        ),
+      );
+    }
+    final rows = <Widget>[];
+    void row(String label, String value, String date) {
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: Gap.m),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: theme.textTheme.bodyMedium),
+                    if (date.isNotEmpty)
+                      Text(
+                        date,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Text(value, style: theme.textTheme.titleSmall),
+            ],
+          ),
+        ),
+      );
+    }
+
+    row(
+      S.recE1rm,
+      '${records.bestE1rm.round()} ${S.kgCol}',
+      records.bestE1rmDate,
+    );
+    row(
+      S.recMaxWeight,
+      '${_fmt(records.maxWeightKg)} ${S.kgCol} × ${records.maxWeightReps}',
+      records.maxWeightDate,
+    );
+    row(
+      S.recMaxReps,
+      '${records.maxReps} × ${_fmt(records.maxRepsWeight)} ${S.kgCol}',
+      records.maxRepsDate,
+    );
+    row(
+      S.recMaxVolume,
+      '${records.maxVolume.round()} ${S.kgCol}',
+      records.maxVolumeDate,
+    );
+    row(
+      S.recBestSet,
+      '${_fmt(records.bestSetWeight)} ${S.kgCol} × ${records.bestSetReps}',
+      records.bestSetDate,
+    );
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(S.recordsTitle, style: theme.textTheme.titleMedium),
+        const SizedBox(height: Gap.m),
+        SectionCard(child: Column(children: rows)),
+      ],
     );
   }
 
   static String _fmt(double v) =>
       v == v.roundToDouble() ? v.round().toString() : v.toString();
 
-  Widget _sessionCard(BuildContext context, ExerciseSession session) {
-    final theme = Theme.of(context);
+  Widget _sessionCard(ThemeData theme, ExerciseSession session) {
     return Card(
+      margin: const EdgeInsets.only(bottom: Gap.s),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -199,9 +463,13 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
           children: [
             Row(
               children: [
-                Expanded(child: Text(session.date, style: theme.textTheme.titleSmall)),
-                Text('${session.volume.round()} ${S.kgCol}',
-                    style: theme.textTheme.bodySmall),
+                Expanded(
+                  child: Text(session.date, style: theme.textTheme.titleSmall),
+                ),
+                Text(
+                  '${session.volume.round()} ${S.kgCol} ${S.sessionVolume}',
+                  style: theme.textTheme.bodySmall,
+                ),
               ],
             ),
             const SizedBox(height: 6),
@@ -212,7 +480,8 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                 for (var i = 0; i < session.sets.length; i++)
                   Chip(
                     label: Text(
-                        '${i + 1}. ${_fmt(session.sets[i].weightKg)}×${session.sets[i].reps}'),
+                      '${i + 1}. ${_fmt(session.sets[i].weightKg)}×${session.sets[i].reps}',
+                    ),
                     visualDensity: VisualDensity.compact,
                   ),
               ],

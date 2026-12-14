@@ -9,8 +9,12 @@ import 'package:sahha/data/seed_data.dart';
 void main() {
   exerciseModelTests();
   test('every guide entry matches a library exercise and has its photos', () {
-    final db = jsonDecode(File('assets/exercise_db.json').readAsStringSync())
-        as Map<String, dynamic>;
+    // The demo photos are third-party and deliberately not in the repository,
+    // so a bare checkout skips the file check instead of failing it.
+    final hasMedia = Directory('assets/exercise_media').existsSync();
+    final db = jsonDecode(
+      File('assets/exercise_db.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final names = {
       for (final e in SeedData.defaultExercises) e.nameEn,
       for (final e in ArnoldProgram.extraExercises) e.nameEn,
@@ -19,8 +23,12 @@ void main() {
     for (final entry in db.entries) {
       expect(names, contains(entry.key));
       final v = entry.value as Map<String, dynamic>;
+      if (!hasMedia) continue;
       for (var i = 0; i < (v['images'] as int); i++) {
-        expect(File('assets/exercises/${v['id']}_$i.jpg').existsSync(), isTrue);
+        expect(
+          File('assets/exercise_media/${v['id']}_$i.jpg').existsSync(),
+          isTrue,
+        );
       }
     }
   });

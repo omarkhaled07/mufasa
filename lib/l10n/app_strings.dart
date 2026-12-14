@@ -98,6 +98,23 @@ class S {
   static String get streakCalendar => t('streakCalendar');
   static String get checkInTitle => t('checkInTitle');
   static String get weekReview => t('weekReview');
+  static String get tabAbout => t('tabAbout');
+  static String get tabHistory => t('tabHistory');
+  static String get tabProgress => t('tabProgress');
+  static String get tabRecords => t('tabRecords');
+  static String get alternatives => t('alternatives');
+  static String get recordsTitle => t('recordsTitle');
+  static String get recE1rm => t('recE1rm');
+  static String get recMaxWeight => t('recMaxWeight');
+  static String get recMaxReps => t('recMaxReps');
+  static String get recMaxVolume => t('recMaxVolume');
+  static String get recBestSet => t('recBestSet');
+  static String get recNone => t('recNone');
+  static String get chartE1rm => t('chartE1rm');
+  static String get chartVolume => t('chartVolume');
+  static String get bodyFront => t('bodyFront');
+  static String get bodyBack => t('bodyBack');
+  static String get sessionVolume => t('sessionVolume');
   static String get coachNote => t('coachNote');
   static String get coachGet => t('coachGet');
   static String get coachNeedsKey => t('coachNeedsKey');
@@ -356,6 +373,23 @@ class S {
   'streakCalendar': 'Streak calendar',
   'checkInTitle': 'How did last week feel?',
   'weekReview': 'This week',
+  'sessionVolume': 'volume',
+  'bodyBack': 'Back',
+  'bodyFront': 'Front',
+  'chartVolume': 'Volume over time',
+  'chartE1rm': 'Estimated 1RM over time',
+  'recNone': 'No records yet for this exercise',
+  'recBestSet': 'Best single set',
+  'recMaxVolume': 'Max volume in a session',
+  'recMaxReps': 'Max reps',
+  'recMaxWeight': 'Max weight',
+  'recE1rm': 'Estimated 1RM',
+  'recordsTitle': 'Your best on this exercise',
+  'alternatives': 'Alternative exercises',
+  'tabRecords': 'Records',
+  'tabProgress': 'Progress',
+  'tabHistory': 'History',
+  'tabAbout': 'About',
   'coachFailed': 'Could not get the note. Try again later.',
   'coachNeedsKey': 'Add a Gemini key in Settings to get the note',
   'coachGet': 'Get the weekly note',
@@ -689,6 +723,23 @@ class S {
   'streakCalendar': 'تقويم الالتزام',
   'checkInTitle': 'الأسبوع اللي فات كان عامل إيه؟',
   'weekReview': 'الأسبوع ده',
+  'sessionVolume': 'حجم',
+  'bodyBack': 'خلف',
+  'bodyFront': 'أمام',
+  'chartVolume': 'تطور الحجم',
+  'chartE1rm': 'تطور أقصى وزن تقديري',
+  'recNone': 'لسه مفيش أرقام للتمرين ده',
+  'recBestSet': 'أفضل سيت',
+  'recMaxVolume': 'أعلى حجم في تمرينة',
+  'recMaxReps': 'أعلى عدد',
+  'recMaxWeight': 'أعلى وزن',
+  'recE1rm': 'أقصى وزن تقديري',
+  'recordsTitle': 'أفضل أرقامك في التمرين',
+  'alternatives': 'تمارين بديلة',
+  'tabRecords': 'الأرقام',
+  'tabProgress': 'التقدم',
+  'tabHistory': 'السجل',
+  'tabAbout': 'عن التمرين',
   'coachFailed': 'مقدرتش أجيب الملاحظة، جرب تاني بعدين',
   'coachNeedsKey': 'ضيف مفتاح Gemini من الإعدادات',
   'coachGet': 'هات ملاحظة الأسبوع',

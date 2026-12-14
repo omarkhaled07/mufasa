@@ -145,15 +145,34 @@ void main() {
   ProgressState previewProgress() {
     final state = ProgressState(ProgressRepository());
     state.photos = [
-      ProgressPhoto(date: '2026-12-06', path: 'assets/exercises/Pushups_0.jpg'),
-      ProgressPhoto(date: '2026-11-29', path: 'assets/exercises/Pushups_0.jpg'),
-      ProgressPhoto(date: '2026-11-22', path: 'assets/exercises/Pushups_0.jpg'),
+      ProgressPhoto(
+        date: '2026-12-06',
+        path: 'assets/exercise_media/Pushups_0.jpg',
+      ),
+      ProgressPhoto(
+        date: '2026-11-29',
+        path: 'assets/exercise_media/Pushups_0.jpg',
+      ),
+      ProgressPhoto(
+        date: '2026-11-22',
+        path: 'assets/exercise_media/Pushups_0.jpg',
+      ),
     ];
     state.measurements = [
       Measurement(
-          date: '2026-12-13', waist: 82.5, chest: 101, arm: 36.5, thigh: 57),
+        date: '2026-12-13',
+        waist: 82.5,
+        chest: 101,
+        arm: 36.5,
+        thigh: 57,
+      ),
       Measurement(
-          date: '2026-12-06', waist: 84, chest: 101.5, arm: 36, thigh: 57.5),
+        date: '2026-12-06',
+        waist: 84,
+        chest: 101.5,
+        arm: 36,
+        thigh: 57.5,
+      ),
     ];
     state.loading = false;
     return state;
@@ -426,8 +445,11 @@ void main() {
     await shoot(tester, '${tag}_gym_history');
     await tester.tap(find.text(S.navProgress));
     await shoot(tester, '${tag}_progress');
-    await tester.scrollUntilVisible(find.text(S.progressPhotos), 300,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      find.text(S.progressPhotos),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await shoot(tester, '${tag}_progress_bottom');
 
@@ -646,11 +668,40 @@ void main() {
         File('/tmp/shots/$name.png')
             .writeAsBytesSync(data!.buffer.asUint8List());
       });
+      // The lower half of the About tab: body map, alternatives, how-to.
+      await tester.drag(
+          find.byType(ListView).first, const Offset(0, -520));
+      await tester.pump(const Duration(milliseconds: 500));
+      final bAbout = tester.firstRenderObject<RenderRepaintBoundary>(
+        find.byKey(const ValueKey('shot')),
+      );
+      await tester.runAsync(() async {
+        final img = await bAbout.toImage(pixelRatio: 1.5);
+        final d = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('/tmp/shots/${name}_about2.png')
+            .writeAsBytesSync(d!.buffer.asUint8List());
+      });
+      // The other three tabs, so all four are checked visually.
+      for (var i = 0; i < 3; i++) {
+        final tab = [S.tabHistory, S.tabProgress, S.tabRecords][i];
+        await tester.tap(find.text(tab));
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pump(const Duration(milliseconds: 500));
+        final b2 = tester.firstRenderObject<RenderRepaintBoundary>(
+          find.byKey(const ValueKey('shot')),
+        );
+        await tester.runAsync(() async {
+          final img = await b2.toImage(pixelRatio: 1.5);
+          final d = await img.toByteData(format: ui.ImageByteFormat.png);
+          File('/tmp/shots/${name}_tab${i + 1}.png')
+              .writeAsBytesSync(d!.buffer.asUint8List());
+        });
+      }
       await tester.pumpWidget(const SizedBox());
     }
 
     await detail(exs[0], '${tag}_detail');
-    File('assets/exercises/Pushups_0.jpg').copySync('/tmp/own_photo.jpg');
+    File('assets/exercise_media/Pushups_0.jpg').copySync('/tmp/own_photo.jpg');
     final edited = Exercise(
       id: 1,
       nameEn: 'Incline dumbbell press',

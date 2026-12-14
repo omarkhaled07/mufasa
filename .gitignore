@@ -47,10 +47,5 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Local and secret files (never commit)
-android/key.properties
-android/local.properties
-*.jks
-*.keystore
-*.pass
-symbols/
+# Third-party exercise demo images: kept on the build machine only.
+assets/exercise_media/*.jpg

@@ -57,6 +57,15 @@ flutter build apk --release --target-platform android-arm64
 A release build needs `android/key.properties` pointing at your own keystore. It is not in this
 repo; create it with `storeFile`, `storePassword`, `keyAlias`, `keyPassword`.
 
+## Exercise demo images
+
+The two demo photos per exercise (start and end position, cross-faded on the exercise
+screen) are third-party artwork from an exercise library and are not in this repository.
+The app expects them at `assets/exercise_media/<id>_0.jpg` and `<id>_1.jpg`, where `<id>`
+is the `id` field in `assets/exercise_db.json`. That folder is gitignored. Without it the
+app still builds, the exercise screen shows its placeholder, and the guide test skips the
+file check.
+
 ## Structure
 
 - `lib/l10n/` every UI string, Arabic and English side by side

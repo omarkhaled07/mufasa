@@ -24,6 +24,7 @@ class _ExerciseTrendCardState extends State<ExerciseTrendCard> {
 
   static const ExerciseTrend _empty = ExerciseTrend(
     points: [],
+    records: ExerciseRecords(),
     prWeight: 0,
     prReps: 0,
     isNewPr: false,
