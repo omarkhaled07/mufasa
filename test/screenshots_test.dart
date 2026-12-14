@@ -668,7 +668,7 @@ void main() {
         File('/tmp/shots/$name.png')
             .writeAsBytesSync(data!.buffer.asUint8List());
       });
-      // The lower half of the About tab: body map, alternatives, how-to.
+      // The lower half of the About tab: muscle chips and how-to.
       await tester.drag(find.byType(ListView).first, const Offset(0, -520));
       await tester.pump(const Duration(milliseconds: 500));
       final bAbout = tester.firstRenderObject<RenderRepaintBoundary>(

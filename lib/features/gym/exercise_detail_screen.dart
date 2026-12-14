@@ -11,7 +11,6 @@ import '../../services/exercise_photos.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
-import 'body_map.dart';
 import 'exercise_edit_dialog.dart';
 import 'exercise_guide.dart';
 
@@ -100,32 +99,6 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     }
   }
 
-  /// Guide muscle names to the zones the body map draws.
-  static const Map<String, String> _zones = {
-    'chest': 'chest',
-    'abdominals': 'abs',
-    'shoulders': 'shoulders',
-    'traps': 'shoulders',
-    'neck': 'shoulders',
-    'biceps': 'biceps',
-    'forearms': 'biceps',
-    'triceps': 'triceps',
-    'lats': 'back',
-    'middle back': 'back',
-    'lower back': 'back',
-    'glutes': 'glutes',
-    'quadriceps': 'legs',
-    'hamstrings': 'legs',
-    'adductors': 'legs',
-    'abductors': 'legs',
-    'calves': 'calves',
-  };
-
-  Set<String> _zoneSet(List<String> muscles) => {
-    for (final m in muscles)
-      if (_zones[m] != null) _zones[m]!,
-  };
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -167,16 +140,6 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   }
 
   Widget _about(ThemeData theme) {
-    final primary = _zoneSet(_info?.primary ?? const []);
-    final secondary = _zoneSet(_info?.secondary ?? const [])
-      ..removeAll(primary);
-    final gym = context.watch<GymState>();
-    final alternatives = gym.exercises
-        .where(
-          (e) => e.id != _exercise.id && e.muscleGroup == _exercise.muscleGroup,
-        )
-        .take(6)
-        .toList();
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -210,62 +173,6 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
             ],
           ),
         ),
-        if (primary.isNotEmpty || secondary.isNotEmpty) ...[
-          const SizedBox(height: Gap.l),
-          SectionCard(
-            child: BodyMap(primary: primary, secondary: secondary),
-          ),
-        ],
-        if (alternatives.isNotEmpty) ...[
-          const SizedBox(height: Gap.l),
-          SectionHeader(S.alternatives),
-          SizedBox(
-            height: 92,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: alternatives.length,
-              separatorBuilder: (_, __) => const SizedBox(width: Gap.s),
-              itemBuilder: (context, i) {
-                final alt = alternatives[i];
-                return SizedBox(
-                  width: 160,
-                  child: Card(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(18),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => ExerciseDetailScreen(exercise: alt),
-                        ),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              exerciseName(alt),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              S.muscle(alt.muscleGroup),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
         const SizedBox(height: Gap.l),
         ExerciseGuideSections(exercise: _exercise, info: _info),
       ],

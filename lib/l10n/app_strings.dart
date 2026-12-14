@@ -104,7 +104,6 @@ class S {
   static String get tabHistory => t('tabHistory');
   static String get tabProgress => t('tabProgress');
   static String get tabRecords => t('tabRecords');
-  static String get alternatives => t('alternatives');
   static String get recordsTitle => t('recordsTitle');
   static String get recE1rm => t('recE1rm');
   static String get recMaxWeight => t('recMaxWeight');
@@ -114,8 +113,6 @@ class S {
   static String get recNone => t('recNone');
   static String get chartE1rm => t('chartE1rm');
   static String get chartVolume => t('chartVolume');
-  static String get bodyFront => t('bodyFront');
-  static String get bodyBack => t('bodyBack');
   static String get sessionVolume => t('sessionVolume');
   static String get coachNote => t('coachNote');
   static String get coachGet => t('coachGet');
@@ -378,8 +375,6 @@ class S {
   'chartEmpty': 'No sessions logged yet',
   'chartNeedsTwo': 'One session logged. The trend starts once there are two.',
   'sessionVolume': 'volume',
-  'bodyBack': 'Back',
-  'bodyFront': 'Front',
   'chartVolume': 'Volume over time',
   'chartE1rm': 'Estimated 1RM over time',
   'recNone': 'No records yet for this exercise',
@@ -389,7 +384,6 @@ class S {
   'recMaxWeight': 'Max weight',
   'recE1rm': 'Estimated 1RM',
   'recordsTitle': 'Your best on this exercise',
-  'alternatives': 'Alternative exercises',
   'tabRecords': 'Records',
   'tabProgress': 'Progress',
   'tabHistory': 'History',
@@ -730,8 +724,6 @@ class S {
   'chartEmpty': 'لسه مفيش تمرينات مسجلة',
   'chartNeedsTwo': 'فيه تمرينة واحدة مسجلة. التطور بيبان بعد التانية.',
   'sessionVolume': 'حجم',
-  'bodyBack': 'خلف',
-  'bodyFront': 'أمام',
   'chartVolume': 'تطور الحجم',
   'chartE1rm': 'تطور أقصى وزن تقديري',
   'recNone': 'لسه مفيش أرقام للتمرين ده',
@@ -741,7 +733,6 @@ class S {
   'recMaxWeight': 'أعلى وزن',
   'recE1rm': 'أقصى وزن تقديري',
   'recordsTitle': 'أفضل أرقامك في التمرين',
-  'alternatives': 'تمارين بديلة',
   'tabRecords': 'الأرقام',
   'tabProgress': 'التقدم',
   'tabHistory': 'السجل',
