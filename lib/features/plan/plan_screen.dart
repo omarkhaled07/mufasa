@@ -59,6 +59,10 @@ class PlanScreen extends StatelessWidget {
   }
 }
 
+/// Keeps a time range reading left to right inside an Arabic paragraph, so
+/// "22:30 - 23:30" does not flip to "23:30 - 22:30".
+String _ltr(String s) => '\u202A$s\u202C';
+
 String _hm(DateTime t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
@@ -207,7 +211,7 @@ class _TimelineCard extends StatelessWidget {
               MealSlot.light => Icons.night_shelter_outlined,
             },
             _slotLabel(w.slot, off),
-            '${_hm(w.start)} - ${_hm(w.end)}',
+            _ltr('${_hm(w.start)} - ${_hm(w.end)}'),
           ),
       if (!off)
         (Icons.work_off_outlined, S.t('planShiftEnd'), _hm(timeline.shiftEnd!)),
@@ -216,7 +220,7 @@ class _TimelineCard extends StatelessWidget {
           (
             Icons.night_shelter_outlined,
             _slotLabel(w.slot, off),
-            '${_hm(w.start)} - ${_hm(w.end)}',
+            _ltr('${_hm(w.start)} - ${_hm(w.end)}'),
           ),
       (Icons.bedtime_outlined, S.t('planSleep'), _hm(timeline.sleep)),
       (Icons.coffee_outlined, S.t('planCaffeine'), _hm(timeline.caffeineCutoff)),
@@ -370,7 +374,7 @@ class _MealCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   '${_slotLabel(slotPlan.slot, off)} · '
-                  '${_hm(slotPlan.window.start)}-${_hm(slotPlan.window.end)}',
+                  '${_ltr('${_hm(slotPlan.window.start)}-${_hm(slotPlan.window.end)}')}',
                   style: theme.textTheme.titleSmall,
                 ),
               ),
