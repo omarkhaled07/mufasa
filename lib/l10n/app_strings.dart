@@ -15,7 +15,10 @@ class S {
 
   static String unitName(String key) => t('u_$key');
 
-  static String t(String key) => _table[key] ?? _en[key] ?? key;
+  static String t(String key) =>
+      _table[key] ?? _extra[key] ?? _en[key] ?? key;
+
+  static Map<String, String> get _extra => isAr ? _extraAr : _extraEn;
 
   static Map<String, String> get _table => isAr ? _ar : _en;
 
@@ -995,4 +998,91 @@ class S {
   'm11': 'نوفمبر',
   'm12': 'ديسمبر',
 };
+
+  /// Shift-mode strings, kept together so the big tables stay untouched.
+  static const Map<String, String> _extraEn = {
+  'planTitle': 'Shift & meals',
+  'planCardHint': 'Your wake, meals and sleep, built from the day\'s shift',
+  'planPickShift': 'Shift for this day',
+  'planMorning': 'Morning',
+  'planEvening': 'Evening',
+  'planNight': 'Night',
+  'planOff': 'Day off',
+  'planNoShift': 'No shift picked yet for this day',
+  'planWake': 'Wake',
+  'planSleep': 'Sleep',
+  'planShiftStart': 'Shift starts',
+  'planShiftEnd': 'Shift ends',
+  'planMain': 'Main meal, before the shift',
+  'planSnack': 'Protein snack, mid-shift',
+  'planLight': 'Small meal, after the shift',
+  'planMainOff': 'Main meal',
+  'planSnackOff': 'Snack',
+  'planLightOff': 'Small meal',
+  'planCaffeine': 'Last caffeine',
+  'planCaffeineNote': 'Caffeine stops 6 hours before sleep',
+  'planSleepNote': 'Nothing large within 2 hours of sleep',
+  'planTarget': 'Today\'s target',
+  'planTargetHint': 'The app\'s own estimate for this day',
+  'planShiftBonus': 'Shift day: {p}% on top',
+  'planFree': 'Left for what you add',
+  'planPlanned': 'Planned',
+  'planSwap': 'Swap',
+  'planAlternatives': 'Same slot, same calories and protein',
+  'planResetSwap': 'Back to the app\'s pick',
+  'planFromLog': 'Built from the meals you logged',
+  'planSources': 'Calories and macros per 100 g from USDA Food Data Central',
+  'planDayStarts': 'Your day starts at {t}',
+  'planNextDay': '{t} next day',
+  'planShiftTimes': 'Shift times',
+  'planWakeLead': 'Wake before the shift',
+  'planSleepAfter': 'Sleep after the shift ends',
+  'planOffWake': 'Day-off wake',
+  'planOffSleep': 'Day-off sleep',
+  'planShiftEnergy': 'Extra calories on a shift day',
+  'planMinutes': '{m} min',
+  };
+
+  static const Map<String, String> _extraAr = {
+  'planTitle': 'الشيفت والأكل',
+  'planCardHint': 'صحيانك وأكلك ونومك، مبنيين على شيفت اليوم',
+  'planPickShift': 'شيفت اليوم',
+  'planMorning': 'صباحي',
+  'planEvening': 'مسائي',
+  'planNight': 'ليلي',
+  'planOff': 'أوف',
+  'planNoShift': 'مفيش شيفت متسجل لليوم ده',
+  'planWake': 'تصحى',
+  'planSleep': 'تنام',
+  'planShiftStart': 'الشيفت يبدأ',
+  'planShiftEnd': 'الشيفت يخلص',
+  'planMain': 'الوجبة الأساسية قبل الشيفت',
+  'planSnack': 'سناك بروتين وسط الشيفت',
+  'planLight': 'وجبة خفيفة بعد الشيفت',
+  'planMainOff': 'الوجبة الأساسية',
+  'planSnackOff': 'سناك',
+  'planLightOff': 'وجبة خفيفة',
+  'planCaffeine': 'آخر كافيين',
+  'planCaffeineNote': 'الكافيين بيقف 6 ساعات قبل النوم',
+  'planSleepNote': 'مفيش أكل تقيل في الساعتين اللي قبل النوم',
+  'planTarget': 'هدف النهاردة',
+  'planTargetHint': 'تقدير التطبيق لليوم ده',
+  'planShiftBonus': 'يوم شيفت: {p}% زيادة',
+  'planFree': 'فاضي للي تزوده',
+  'planPlanned': 'المخطط',
+  'planSwap': 'بدّل',
+  'planAlternatives': 'نفس الوجبة، نفس السعرات والبروتين',
+  'planResetSwap': 'رجّع اختيار التطبيق',
+  'planFromLog': 'مبني على الوجبات اللي سجلتها',
+  'planSources': 'السعرات والماكروز لكل 100 جم من USDA Food Data Central',
+  'planDayStarts': 'يومك يبدأ {t}',
+  'planNextDay': '{t} تاني يوم',
+  'planShiftTimes': 'مواعيد الشيفت',
+  'planWakeLead': 'تصحى قبل الشيفت بـ',
+  'planSleepAfter': 'تنام بعد نهاية الشيفت بـ',
+  'planOffWake': 'صحيان يوم الأوف',
+  'planOffSleep': 'نوم يوم الأوف',
+  'planShiftEnergy': 'سعرات زيادة في يوم الشيفت',
+  'planMinutes': '{m} دقيقة',
+  };
 }

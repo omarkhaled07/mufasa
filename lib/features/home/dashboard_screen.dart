@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/date_utils.dart';
+import '../../data/shift.dart';
 import '../../l10n/app_strings.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
+import '../plan/plan_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -165,6 +167,8 @@ class DashboardScreen extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: Gap.l),
+        const _ShiftCard(),
         SectionHeader(S.lastWorkout),
         SectionCard(
           child: last == null
@@ -216,6 +220,67 @@ class _DayTag extends StatelessWidget {
                   active ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
               fontWeight: FontWeight.w600,
             ),
+      ),
+    );
+  }
+}
+
+
+/// Today's shift and the meal it puts next, with the way into the full day.
+class _ShiftCard extends StatelessWidget {
+  const _ShiftCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final plan = context.watch<PlanState>();
+    final theme = Theme.of(context);
+    final today = dayOnly(DateTime.now());
+    final timeline = plan.timelineFor(today);
+    final next = timeline.windows.first;
+    final label = switch (timeline.shift) {
+      ShiftType.morning => S.t('planMorning'),
+      ShiftType.evening => S.t('planEvening'),
+      ShiftType.night => S.t('planNight'),
+      ShiftType.off => S.t('planOff'),
+    };
+    final slotLabel = switch (next.slot) {
+      MealSlot.main => S.t(timeline.isWorkingShift ? 'planMain' : 'planMainOff'),
+      MealSlot.snack =>
+        S.t(timeline.isWorkingShift ? 'planSnack' : 'planSnackOff'),
+      MealSlot.light =>
+        S.t(timeline.isWorkingShift ? 'planLight' : 'planLightOff'),
+    };
+    return SectionCard(
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const PlanScreen()),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.schedule, color: theme.colorScheme.primary),
+            const SizedBox(width: Gap.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(S.t('planTitle'), style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 2),
+                  Text(
+                    plan.hasShift(today)
+                        ? '$label · $slotLabel '
+                              '${next.start.hour.toString().padLeft(2, '0')}:'
+                              '${next.start.minute.toString().padLeft(2, '0')}'
+                        : S.t('planNoShift'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right),
+          ],
+        ),
       ),
     );
   }

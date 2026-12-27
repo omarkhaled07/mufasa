@@ -48,6 +48,9 @@ class MufasaApp extends StatelessWidget {
           create: (ctx) => AdaptiveState(ctx.read<SettingsState>())
             ..boot(),
         ),
+        ChangeNotifierProvider(
+          create: (ctx) => PlanState(ctx.read<SettingsState>())..load(),
+        ),
       ],
       child: Consumer<SettingsState>(
         builder: (context, settings, _) {

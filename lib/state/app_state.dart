@@ -9,9 +9,13 @@ import '../data/food_cache.dart';
 import '../data/food_repository.dart';
 import '../data/gym_repository.dart';
 import '../data/models.dart';
+import '../data/meal_plan.dart';
+import '../data/plan_foods.dart';
 import '../data/progression.dart';
 import '../data/progress_repository.dart';
 import '../data/settings_repository.dart';
+import '../data/shift.dart';
+import '../data/shift_repository.dart';
 import '../data/week_review.dart';
 import '../data/weight_repository.dart';
 
@@ -633,5 +637,94 @@ class ProgressState extends ChangeNotifier {
     if (measurement.isEmpty) return;
     await _repo.addMeasurement(measurement);
     await load();
+  }
+}
+
+
+/// Shift mode: the shift he picked for each date, and the meals that follow
+/// from it. Per day on purpose: a change to one date never rewrites another.
+class PlanState extends ChangeNotifier {
+  PlanState(this._settings);
+
+  final SettingsState _settings;
+  final ShiftRepository _repo = ShiftRepository();
+
+  /// How far back and forward the strip shows, in days.
+  static const int windowDays = 21;
+
+  DateTime day = dayOnly(DateTime.now());
+  Map<String, ShiftType> shifts = {};
+  Map<String, Map<MealSlot, String>> choices = {};
+  bool loading = true;
+
+  AppSettings get settings => _settings.settings;
+
+  Future<void> load() async {
+    final from = dateKey(day.subtract(const Duration(days: 7)));
+    final to = dateKey(day.add(const Duration(days: 13)));
+    shifts = await _repo.shiftsBetween(from, to);
+    choices = {};
+    for (final d in [day, day.add(const Duration(days: 1))]) {
+      choices[dateKey(d)] = await _repo.choicesFor(dateKey(d));
+    }
+    loading = false;
+    notifyListeners();
+  }
+
+  ShiftType shiftFor(DateTime d) => shifts[dateKey(d)] ?? ShiftType.off;
+
+  bool hasShift(DateTime d) => shifts.containsKey(dateKey(d));
+
+  /// The timeline for a date, built from that date's own shift.
+  DayTimeline timelineFor(DateTime d) => buildDayTimeline(
+    day: d,
+    shift: shiftFor(d),
+    settings: settings.shift,
+    baseKcal: settings.calorieGoalFor(d),
+  );
+
+  /// The meals for a date, built against that date's target.
+  DayMeals mealsFor(DateTime d) => buildDayMeals(
+    timeline: timelineFor(d),
+    foods: PlanFoods.all,
+    options: PlanFoods.options,
+    proteinGoal: settings.proteinGoal,
+    chosenOptionIds: choices[dateKey(d)] ?? const {},
+  );
+
+  Future<void> setDay(DateTime d) async {
+    day = dayOnly(d);
+    loading = true;
+    notifyListeners();
+    await load();
+  }
+
+  /// Writes the shift for one date only.
+  Future<void> setShift(DateTime d, ShiftType shift) async {
+    final key = dateKey(d);
+    await _repo.setShift(key, shift);
+    shifts[key] = shift;
+    notifyListeners();
+  }
+
+  /// Remembers a swap for one slot of one date only.
+  Future<void> choose(DateTime d, MealSlot slot, String optionId) async {
+    final key = dateKey(d);
+    await _repo.setChoice(key, slot, optionId);
+    choices[key] = {...(choices[key] ?? const {}), slot: optionId};
+    notifyListeners();
+  }
+
+  /// Drops the swap for one slot, back to the automatic pick.
+  Future<void> clearChoice(DateTime d, MealSlot slot) async {
+    final key = dateKey(d);
+    final next = {...(choices[key] ?? const <MealSlot, String>{})}
+      ..remove(slot);
+    choices[key] = next;
+    await _repo.clearChoices(key);
+    for (final e in next.entries) {
+      await _repo.setChoice(key, e.key, e.value);
+    }
+    notifyListeners();
   }
 }

@@ -9,7 +9,7 @@ class DatabaseHelper {
   DatabaseHelper._();
   static final DatabaseHelper instance = DatabaseHelper._();
 
-  static const int _version = 8;
+  static const int _version = 9;
 
   static Database? _db;
 
@@ -165,10 +165,14 @@ class DatabaseHelper {
               weight_span_days INTEGER NOT NULL DEFAULT 0
             )
         ''');
+        await _createShiftTables(database);
         await _seedExercises(database);
         await _seedRoutines(database);
       },
       onUpgrade: (database, oldVersion, newVersion) async {
+        if (oldVersion < 9) {
+          await _createShiftTables(database);
+        }
         if (oldVersion < 8) {
           await database.execute('''
             CREATE TABLE IF NOT EXISTS progress_photos(
@@ -317,6 +321,25 @@ class DatabaseHelper {
   /// Inserts the built-in exercise library plus the exercises used by the
   /// preloaded routines. Existing names are skipped, so this is safe to run
   /// again on upgrade.
+  /// Shift mode: one shift per date, and the meal he swapped in per slot.
+  Future<void> _createShiftTables(Database database) async {
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS day_shifts(
+        date TEXT PRIMARY KEY,
+        shift TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS plan_choices(
+        date TEXT NOT NULL,
+        slot TEXT NOT NULL,
+        option_id TEXT NOT NULL,
+        PRIMARY KEY(date, slot)
+      )
+    ''');
+  }
+
   Future<void> _seedExercises(Database database) async {
     final existing = await database.query(
       'exercises',

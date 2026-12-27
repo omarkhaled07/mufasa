@@ -3,6 +3,8 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'shift.dart';
+
 /// User settings kept on the device only (shared_preferences).
 class AppSettings {
   final String geminiApiKey;
@@ -43,6 +45,9 @@ class AppSettings {
   /// 'gentle', 'steady' or 'fast'.
   final String goalPace;
 
+  /// Shift times and the shift-day calorie adjustment.
+  final ShiftSettings shift;
+
   const AppSettings({
     this.geminiApiKey = '',
     this.calorieGoal = 2200,
@@ -60,6 +65,7 @@ class AppSettings {
     this.adaptiveEnabled = true,
     this.goalMode = 'lose',
     this.goalPace = 'steady',
+    this.shift = ShiftSettings.defaults,
   });
 
   static const AppSettings defaults = AppSettings();
@@ -96,6 +102,7 @@ class AppSettings {
     bool? adaptiveEnabled,
     String? goalMode,
     String? goalPace,
+    ShiftSettings? shift,
   }) => AppSettings(
     geminiApiKey: geminiApiKey ?? this.geminiApiKey,
     calorieGoal: calorieGoal ?? this.calorieGoal,
@@ -111,6 +118,7 @@ class AppSettings {
     adaptiveEnabled: adaptiveEnabled ?? this.adaptiveEnabled,
     goalMode: goalMode ?? this.goalMode,
     goalPace: goalPace ?? this.goalPace,
+    shift: shift ?? this.shift,
   );
 
   bool get hasApiKey => geminiApiKey.trim().isNotEmpty;
@@ -133,6 +141,7 @@ class SettingsRepository {
   static const _kCheckInWeek = 'checkin_week';
   static const _kCoachNote = 'coach_note';
   static const _kCoachNoteWeek = 'coach_note_week';
+  static const _kShift = 'shift_settings';
 
   /// A key can also be injected at build time:
   /// flutter run --dart-define=GEMINI_API_KEY=...
@@ -180,6 +189,7 @@ class SettingsRepository {
       checkInWeek: prefs.getString(_kCheckInWeek) ?? '',
       coachNote: prefs.getString(_kCoachNote) ?? '',
       coachNoteWeek: prefs.getString(_kCoachNoteWeek) ?? '',
+      shift: ShiftSettings.decode(prefs.getString(_kShift)),
     );
   }
 
@@ -202,5 +212,6 @@ class SettingsRepository {
     await prefs.setBool(_kAdaptive, settings.adaptiveEnabled);
     await prefs.setString(_kGoalMode, settings.goalMode);
     await prefs.setString(_kGoalPace, settings.goalPace);
+    await prefs.setString(_kShift, settings.shift.encode());
   }
 }
