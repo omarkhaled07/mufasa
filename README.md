@@ -66,6 +66,24 @@ is the `id` field in `assets/exercise_db.json`. That folder is gitignored. Witho
 app still builds, the exercise screen shows its placeholder, and the guide test skips the
 file check.
 
+
+## Shift mode
+
+Omar works rotating shifts, sometimes more than one kind in a week, so the day is built from
+that day's shift rather than from midnight.
+
+- Pick a shift per day (or a day off) on the Shift screen; each date is stored on its own, so
+  changing one day never rewrites another.
+- A shift is his: name, start, end, how long before it he wakes and how long after it he sleeps.
+  The three that ship (morning, evening, night) are only defaults; he can add, rename, retime and
+  delete them on the Shift times screen, and the whole set is saved with the rest of the settings.
+- The day is anchored to waking: wake, main meal before the shift, a protein snack mid-shift, a
+  small meal after the shift that finishes an hour before sleep, and nothing large inside the two
+  hours before sleep. Caffeine stops six hours before sleep.
+- The plan is built against the app's own target for that day (training or rest, from the adaptive
+  estimate) plus the shift-day percentage, and picks meals from what he logged, with interchangeable
+  alternatives per slot. Nutrition per 100 g comes from USDA Food Data Central, cited per food.
+
 ## Structure
 
 - `lib/l10n/` every UI string, Arabic and English side by side
@@ -78,7 +96,7 @@ file check.
 
 ## Version
 
-0.10.1 (versionCode 15)
+0.12.1 (versionCode 22)
 
 ## License
 
