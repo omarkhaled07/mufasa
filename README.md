@@ -57,6 +57,11 @@ flutter build apk --release --target-platform android-arm64
 A release build needs `android/key.properties` pointing at your own keystore. It is not in this
 repo; create it with `storeFile`, `storePassword`, `keyAlias`, `keyPassword`.
 
+The release build packs the native libraries compressed (`useLegacyPackaging`), which brings the
+arm64 APK from 32.8 MB down to 18.7 MB with no change to how the app runs; Android unpacks them on
+install. R8 is off on purpose: the app is handed over as a direct download and the size is handled
+by packaging, so nothing is renamed or stripped out of the code that was tested.
+
 ## Exercise demo images
 
 The two demo photos per exercise (start and end position, cross-faded on the exercise

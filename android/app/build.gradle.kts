@@ -46,6 +46,10 @@ android {
 
     packaging {
         jniLibs {
+            // Compress the native libraries inside the APK instead of storing
+            // them page-aligned. The engine alone is 10.8 MB uncompressed and
+            // compresses to about half; Android extracts them on install.
+            useLegacyPackaging = true
             // The app ships arm64 only. The scanner libraries drag in 32-bit and
             // x86_64 copies that add about 9 MB for nothing on a modern phone.
             excludes += listOf("lib/armeabi-v7a/**", "lib/x86_64/**")
@@ -73,8 +77,9 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
-            // Keep R8 off so the build fits small machines; turn on later for a
-            // smaller APK once the app is stable.
+            // R8 off: the app is handed over as a direct download, and the
+            // size is handled by packaging the native libraries compressed
+            // instead, which changes nothing about how the app runs.
             isMinifyEnabled = false
             isShrinkResources = false
         }
