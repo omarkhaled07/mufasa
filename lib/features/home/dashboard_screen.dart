@@ -237,12 +237,9 @@ class _ShiftCard extends StatelessWidget {
     final today = dayOnly(DateTime.now());
     final timeline = plan.timelineFor(today);
     final next = timeline.windows.first;
-    final label = switch (timeline.shift) {
-      ShiftType.morning => S.t('planMorning'),
-      ShiftType.evening => S.t('planEvening'),
-      ShiftType.night => S.t('planNight'),
-      ShiftType.off => S.t('planOff'),
-    };
+    final label = timeline.shift == null
+        ? S.t('planOff')
+        : shiftName(timeline.shift!);
     final slotLabel = switch (next.slot) {
       MealSlot.main => S.t(timeline.isWorkingShift ? 'planMain' : 'planMainOff'),
       MealSlot.snack =>

@@ -649,15 +649,19 @@ class PlanState extends ChangeNotifier {
   final SettingsState _settings;
   final ShiftRepository _repo = ShiftRepository();
 
-  /// How far back and forward the strip shows, in days.
-  static const int windowDays = 21;
-
   DateTime day = dayOnly(DateTime.now());
-  Map<String, ShiftType> shifts = {};
+
+  /// date -> shift id. A date with no entry is a day off.
+  Map<String, String> shifts = {};
   Map<String, Map<MealSlot, String>> choices = {};
   bool loading = true;
 
   AppSettings get settings => _settings.settings;
+
+  ShiftSettings get shiftSettings => settings.shift;
+
+  /// The shifts he can pick from, in his order.
+  List<ShiftDef> get shiftList => shiftSettings.shifts;
 
   Future<void> load() async {
     final from = dateKey(day.subtract(const Duration(days: 7)));
@@ -671,15 +675,19 @@ class PlanState extends ChangeNotifier {
     notifyListeners();
   }
 
-  ShiftType shiftFor(DateTime d) => shifts[dateKey(d)] ?? ShiftType.off;
+  String? shiftIdFor(DateTime d) => shifts[dateKey(d)];
 
-  bool hasShift(DateTime d) => shifts.containsKey(dateKey(d));
+  /// The shift definition for a date, or null when the day is off. A day that
+  /// points at a shift he has since deleted reads as a day off.
+  ShiftDef? shiftFor(DateTime d) => shiftSettings.byId(shifts[dateKey(d)]);
+
+  bool hasShift(DateTime d) => shiftFor(d) != null;
 
   /// The timeline for a date, built from that date's own shift.
   DayTimeline timelineFor(DateTime d) => buildDayTimeline(
     day: d,
     shift: shiftFor(d),
-    settings: settings.shift,
+    settings: shiftSettings,
     baseKcal: settings.calorieGoalFor(d),
   );
 
@@ -699,11 +707,16 @@ class PlanState extends ChangeNotifier {
     await load();
   }
 
-  /// Writes the shift for one date only.
-  Future<void> setShift(DateTime d, ShiftType shift) async {
+  /// Writes the shift for one date only. Null means a day off.
+  Future<void> setShift(DateTime d, String? shiftId) async {
     final key = dateKey(d);
-    await _repo.setShift(key, shift);
-    shifts[key] = shift;
+    if (shiftId == null) {
+      await _repo.clearShift(key);
+      shifts.remove(key);
+    } else {
+      await _repo.setShift(key, shiftId);
+      shifts[key] = shiftId;
+    }
     notifyListeners();
   }
 

@@ -9,6 +9,7 @@ import '../../l10n/app_strings.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
+import 'shift_editor_screen.dart';
 
 /// Shift mode: pick a shift per day, and see the day the app builds from it -
 /// wake, meal windows, sleep - with the meals planned inside the app's own
@@ -24,7 +25,20 @@ class PlanScreen extends StatelessWidget {
     final meals = plan.mealsFor(day);
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.t('planTitle'))),
+      appBar: AppBar(
+        title: Text(S.t('planTitle')),
+        actions: [
+          IconButton(
+            tooltip: S.t('shiftSettingsTitle'),
+            icon: const Icon(Icons.tune),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ShiftEditorScreen(),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Gap.l, Gap.s, Gap.l, Gap.xl),
         children: [
@@ -66,19 +80,32 @@ String _ltr(String s) => '\u202A$s\u202C';
 String _hm(DateTime t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
-String _shiftLabel(ShiftType s) => switch (s) {
-  ShiftType.morning => S.t('planMorning'),
-  ShiftType.evening => S.t('planEvening'),
-  ShiftType.night => S.t('planNight'),
-  ShiftType.off => S.t('planOff'),
+/// His name for the shift when he gave it one, otherwise the shipped label.
+String shiftName(ShiftDef s) {
+  if (s.hasOwnName) return s.name;
+  return switch (s.id) {
+    'morning' => S.t('planMorning'),
+    'evening' => S.t('planEvening'),
+    'night' => S.t('planNight'),
+    _ => S.t('planShift'),
+  };
+}
+
+IconData shiftIcon(ShiftDef? s) => switch (s?.id) {
+  'morning' => Icons.wb_sunny_outlined,
+  'evening' => Icons.wb_twilight,
+  'night' => Icons.nightlight_round,
+  null => Icons.weekend_outlined,
+  _ => Icons.schedule,
 };
 
-IconData _shiftIcon(ShiftType s) => switch (s) {
-  ShiftType.morning => Icons.wb_sunny_outlined,
-  ShiftType.evening => Icons.wb_twilight,
-  ShiftType.night => Icons.nightlight_round,
-  ShiftType.off => Icons.weekend_outlined,
-};
+String shiftClock(ShiftDef s) => '${hmOf(s.startMin)}-${hmOf(s.endMin)}';
+
+String hmOf(int minutes) {
+  final m = minutes % (24 * 60);
+  return '${(m ~/ 60).toString().padLeft(2, '0')}:'
+      '${(m % 60).toString().padLeft(2, '0')}';
+}
 
 String _slotLabel(MealSlot slot, bool off) => switch (slot) {
   MealSlot.main => S.t(off ? 'planMainOff' : 'planMain'),
@@ -132,7 +159,7 @@ class _DayStrip extends StatelessWidget {
                             style: theme.textTheme.labelSmall),
                         Text('${d.day}', style: theme.textTheme.titleSmall),
                         Icon(
-                          _shiftIcon(shift),
+                          shiftIcon(shift),
                           size: 15,
                           color: plan.hasShift(d)
                               ? theme.colorScheme.primary
@@ -158,7 +185,7 @@ class _ShiftPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final current = plan.shiftFor(day);
+    final current = plan.shiftIdFor(day);
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,15 +197,26 @@ class _ShiftPicker extends StatelessWidget {
             spacing: Gap.s,
             runSpacing: Gap.s,
             children: [
-              for (final s in [...ShiftTypeKey.working, ShiftType.off])
+              for (final s in plan.shiftList)
                 ChoiceChip(
-                  avatar: Icon(_shiftIcon(s), size: 16),
-                  label: Text(_shiftLabel(s)),
-                  selected: current == s,
-                  onSelected: (_) => plan.setShift(day, s),
+                  avatar: Icon(shiftIcon(s), size: 16),
+                  label: Text('${shiftName(s)} · ${_ltr(shiftClock(s))}'),
+                  selected: current == s.id,
+                  onSelected: (_) => plan.setShift(day, s.id),
                 ),
+              ChoiceChip(
+                avatar: const Icon(Icons.weekend_outlined, size: 16),
+                label: Text(S.t('planOff')),
+                selected: current == null,
+                onSelected: (_) => plan.setShift(day, null),
+              ),
             ],
           ),
+          if (plan.shiftList.isEmpty) ...[
+            const SizedBox(height: Gap.s),
+            Text(S.t('shiftNoneYet'),
+                style: Theme.of(context).textTheme.bodySmall),
+          ],
         ],
       ),
     );

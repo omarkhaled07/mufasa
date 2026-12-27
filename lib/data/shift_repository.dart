@@ -8,7 +8,7 @@ import 'shift.dart';
 /// One row per date, written on its own: changing a day never touches another
 /// day's row.
 class ShiftRepository {
-  Future<ShiftType?> shiftFor(String date) async {
+  Future<String?> shiftFor(String date) async {
     final db = await DatabaseHelper.instance.db;
     final rows = await db.query(
       'day_shifts',
@@ -18,11 +18,11 @@ class ShiftRepository {
       limit: 1,
     );
     if (rows.isEmpty) return null;
-    return ShiftTypeKey.parse(rows.first['shift'] as String?);
+    return rows.first['shift'] as String?;
   }
 
   /// Every stored shift between two date keys, inclusive.
-  Future<Map<String, ShiftType>> shiftsBetween(String from, String to) async {
+  Future<Map<String, String>> shiftsBetween(String from, String to) async {
     final db = await DatabaseHelper.instance.db;
     final rows = await db.query(
       'day_shifts',
@@ -32,16 +32,17 @@ class ShiftRepository {
     );
     return {
       for (final r in rows)
-        r['date'] as String: ShiftTypeKey.parse(r['shift'] as String?),
+        if ((r['shift'] as String?) != null)
+          r['date'] as String: r['shift'] as String,
     };
   }
 
   /// Sets the shift for one date and leaves every other date alone.
-  Future<void> setShift(String date, ShiftType shift) async {
+  Future<void> setShift(String date, String shiftId) async {
     final db = await DatabaseHelper.instance.db;
     await db.insert('day_shifts', {
       'date': date,
-      'shift': shift.key,
+      'shift': shiftId,
       'updated_at': DateTime.now().toIso8601String(),
     }, conflictAlgorithm: ConflictAlgorithm.replace);
   }

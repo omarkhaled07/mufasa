@@ -1,55 +1,40 @@
 /// Shift mode: the day is built from that day's shift and anchored to waking,
 /// not to midnight.
 ///
-/// Everything here is pure: a date, a shift type and the shift settings go in,
-/// a [DayTimeline] comes out. No database, no clock, so it can be tested.
+/// Shifts are his, not the app's: [ShiftSettings] holds a list of [ShiftDef]
+/// he can rename, retime, add to and delete. The three that ship (morning,
+/// evening, night) are only the starting set.
+///
+/// Everything here is pure: a date, a shift and the shift settings go in, a
+/// [DayTimeline] comes out. No database, no clock, so it can be tested.
 library;
 
 import 'dart:convert';
 
 import 'date_utils.dart';
 
-/// The four kinds of day Omar can pick for a date.
-enum ShiftType { morning, evening, night, off }
-
-extension ShiftTypeKey on ShiftType {
-  /// Stored value. Never changes with the UI language.
-  String get key => switch (this) {
-    ShiftType.morning => 'morning',
-    ShiftType.evening => 'evening',
-    ShiftType.night => 'night',
-    ShiftType.off => 'off',
-  };
-
-  bool get isWorkingShift => this != ShiftType.off;
-
-  static ShiftType parse(String? raw) => switch (raw) {
-    'morning' => ShiftType.morning,
-    'evening' => ShiftType.evening,
-    'night' => ShiftType.night,
-    _ => ShiftType.off,
-  };
-
-  /// The three shifts in the order the picker shows them.
-  static const List<ShiftType> working = [
-    ShiftType.morning,
-    ShiftType.evening,
-    ShiftType.night,
-  ];
-}
-
-/// When a shift starts and ends, and how the sleep around it is worked out.
+/// One shift he works: a name, a start, an end, and how the sleep around it is
+/// worked out.
 ///
 /// Times are minutes after midnight of the shift's own start day. A shift that
 /// crosses midnight (the night shift) is expressed as start 0, end 480: the
 /// builder moves it to the right calendar day.
-class ShiftTemplate {
-  const ShiftTemplate({
+class ShiftDef {
+  const ShiftDef({
+    required this.id,
+    this.name = '',
     required this.startMin,
     required this.endMin,
     this.wakeLeadMin = 120,
     this.sleepAfterEndMin = 90,
   });
+
+  /// Stable id, stored with each date. Never changes when he renames.
+  final String id;
+
+  /// His name for the shift. Empty means "use the built-in label", which is
+  /// what the three shipped shifts do until he renames them.
+  final String name;
 
   final int startMin;
   final int endMin;
@@ -67,12 +52,22 @@ class ShiftTemplate {
     return raw > 0 ? raw : raw + 1440;
   }
 
-  ShiftTemplate copyWith({
+  /// True for the three shifts that ship with the app, which have a translated
+  /// label until he gives them a name.
+  bool get isBuiltIn => const {'morning', 'evening', 'night'}.contains(id);
+
+  bool get hasOwnName => name.trim().isNotEmpty;
+
+  ShiftDef copyWith({
+    String? id,
+    String? name,
     int? startMin,
     int? endMin,
     int? wakeLeadMin,
     int? sleepAfterEndMin,
-  }) => ShiftTemplate(
+  }) => ShiftDef(
+    id: id ?? this.id,
+    name: name ?? this.name,
     startMin: startMin ?? this.startMin,
     endMin: endMin ?? this.endMin,
     wakeLeadMin: wakeLeadMin ?? this.wakeLeadMin,
@@ -80,19 +75,27 @@ class ShiftTemplate {
   );
 
   Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
     'start': startMin,
     'end': endMin,
     'wakeLead': wakeLeadMin,
     'sleepAfter': sleepAfterEndMin,
   };
 
-  factory ShiftTemplate.fromJson(Map<String, Object?> j, ShiftTemplate fallback) {
+  factory ShiftDef.fromJson(
+    Map<String, Object?> j, {
+    required ShiftDef fallback,
+    String? id,
+  }) {
     int read(String key, int def) {
       final v = j[key];
       return v is num ? v.round() : def;
     }
 
-    return ShiftTemplate(
+    return ShiftDef(
+      id: id ?? (j['id'] as String?) ?? fallback.id,
+      name: (j['name'] as String?) ?? fallback.name,
       startMin: read('start', fallback.startMin),
       endMin: read('end', fallback.endMin),
       wakeLeadMin: read('wakeLead', fallback.wakeLeadMin),
@@ -101,35 +104,26 @@ class ShiftTemplate {
   }
 }
 
-/// Everything the shift engine needs, all of it editable in Settings.
+/// The three shifts the app starts with, and the day-off clock. He edits all
+/// of it from the shift screen; nothing here is fixed.
 class ShiftSettings {
   const ShiftSettings({
-    this.morning = const ShiftTemplate(
-      startMin: 8 * 60,
-      endMin: 16 * 60,
-      wakeLeadMin: 120,
-      sleepAfterEndMin: 420,
-    ),
-    this.evening = const ShiftTemplate(
-      startMin: 16 * 60,
-      endMin: 24 * 60,
-      wakeLeadMin: 120,
-      sleepAfterEndMin: 90,
-    ),
-    this.night = const ShiftTemplate(
-      startMin: 0,
-      endMin: 8 * 60,
-      wakeLeadMin: 120,
-      sleepAfterEndMin: 90,
-    ),
+    this.shifts = defaultShifts,
     this.offWakeMin = 8 * 60,
     this.offSleepMin = 23 * 60 + 30,
     this.shiftEnergyPercent = 5,
   });
 
-  final ShiftTemplate morning;
-  final ShiftTemplate evening;
-  final ShiftTemplate night;
+  static const List<ShiftDef> defaultShifts = [
+    ShiftDef(id: 'morning', startMin: 8 * 60, endMin: 16 * 60,
+        wakeLeadMin: 120, sleepAfterEndMin: 420),
+    ShiftDef(id: 'evening', startMin: 16 * 60, endMin: 24 * 60,
+        wakeLeadMin: 120, sleepAfterEndMin: 90),
+    ShiftDef(id: 'night', startMin: 0, endMin: 8 * 60,
+        wakeLeadMin: 120, sleepAfterEndMin: 90),
+  ];
+
+  final List<ShiftDef> shifts;
 
   /// A day off has no shift, so its wake and sleep are set directly.
   final int offWakeMin;
@@ -141,33 +135,28 @@ class ShiftSettings {
 
   static const ShiftSettings defaults = ShiftSettings();
 
-  ShiftTemplate templateFor(ShiftType type) => switch (type) {
-    ShiftType.morning => morning,
-    ShiftType.evening => evening,
-    ShiftType.night => night,
-    ShiftType.off => const ShiftTemplate(startMin: 0, endMin: 0),
-  };
+  ShiftDef? byId(String? id) {
+    if (id == null) return null;
+    for (final s in shifts) {
+      if (s.id == id) return s;
+    }
+    return null;
+  }
 
   ShiftSettings copyWith({
-    ShiftTemplate? morning,
-    ShiftTemplate? evening,
-    ShiftTemplate? night,
+    List<ShiftDef>? shifts,
     int? offWakeMin,
     int? offSleepMin,
     int? shiftEnergyPercent,
   }) => ShiftSettings(
-    morning: morning ?? this.morning,
-    evening: evening ?? this.evening,
-    night: night ?? this.night,
+    shifts: shifts ?? this.shifts,
     offWakeMin: offWakeMin ?? this.offWakeMin,
     offSleepMin: offSleepMin ?? this.offSleepMin,
     shiftEnergyPercent: shiftEnergyPercent ?? this.shiftEnergyPercent,
   );
 
   Map<String, Object?> toJson() => {
-    'morning': morning.toJson(),
-    'evening': evening.toJson(),
-    'night': night.toJson(),
+    'shifts': [for (final s in shifts) s.toJson()],
     'offWake': offWakeMin,
     'offSleep': offSleepMin,
     'energy': shiftEnergyPercent,
@@ -175,20 +164,25 @@ class ShiftSettings {
 
   factory ShiftSettings.fromJson(Map<String, Object?> j) {
     const d = ShiftSettings.defaults;
-    Map<String, Object?> part(String key) {
-      final v = j[key];
-      return v is Map ? v.cast<String, Object?>() : <String, Object?>{};
-    }
-
     int read(String key, int def) {
       final v = j[key];
       return v is num ? v.round() : def;
     }
 
+    final raw = j['shifts'];
+    final list = <ShiftDef>[];
+    if (raw is List) {
+      for (final item in raw) {
+        if (item is! Map) continue;
+        final m = item.cast<String, Object?>();
+        final id = (m['id'] as String?)?.trim();
+        if (id == null || id.isEmpty) continue;
+        final fallback = d.byId(id) ?? d.shifts.first;
+        list.add(ShiftDef.fromJson(m, fallback: fallback, id: id));
+      }
+    }
     return ShiftSettings(
-      morning: ShiftTemplate.fromJson(part('morning'), d.morning),
-      evening: ShiftTemplate.fromJson(part('evening'), d.evening),
-      night: ShiftTemplate.fromJson(part('night'), d.night),
+      shifts: list.isEmpty ? d.shifts : list,
       offWakeMin: read('offWake', d.offWakeMin),
       offSleepMin: read('offSleep', d.offSleepMin),
       shiftEnergyPercent: read('energy', d.shiftEnergyPercent),
@@ -206,6 +200,17 @@ class ShiftSettings {
     } catch (_) {
       return defaults;
     }
+  }
+
+  /// A fresh id for a shift he adds. Never collides with the shipped ids.
+  static String newId(Set<String> taken) {
+    var n = taken.length + 1;
+    var id = 'shift$n';
+    while (taken.contains(id)) {
+      n++;
+      id = 'shift$n';
+    }
+    return id;
   }
 }
 
@@ -261,7 +266,9 @@ class DayTimeline {
 
   /// The waking day, yyyy-MM-dd.
   final String date;
-  final ShiftType shift;
+
+  /// The shift that day, or null on a day off.
+  final ShiftDef? shift;
 
   final DateTime wake;
   final DateTime sleep;
@@ -281,7 +288,7 @@ class DayTimeline {
   /// What the plan is built against.
   final double targetKcal;
 
-  bool get isWorkingShift => shift.isWorkingShift;
+  bool get isWorkingShift => shift != null;
 
   MealWindow windowFor(MealSlot slot) =>
       windows.firstWhere((w) => w.slot == slot);
@@ -302,13 +309,14 @@ const Duration caffeineGap = Duration(hours: 6);
 DateTime _at(DateTime day, int minutes) =>
     DateTime(day.year, day.month, day.day).add(Duration(minutes: minutes));
 
-/// Builds the day for [day] (its date part) when the shift is [shift].
+/// Builds the day for [day] (its date part) when the shift is [shift]; pass
+/// null for a day off.
 ///
 /// [baseKcal] is the target the app already computed for that date; a shift day
 /// adds [ShiftSettings.shiftEnergyPercent] on top of it.
 DayTimeline buildDayTimeline({
   required DateTime day,
-  required ShiftType shift,
+  required ShiftDef? shift,
   required ShiftSettings settings,
   required double baseKcal,
 }) {
@@ -318,21 +326,20 @@ DayTimeline buildDayTimeline({
   DateTime? shiftStart;
   DateTime? shiftEnd;
 
-  if (shift.isWorkingShift) {
-    final t = settings.templateFor(shift);
-    var start = _at(day, t.startMin);
+  if (shift != null) {
+    var start = _at(day, shift.startMin);
     // A shift that starts before the wake lead is up belongs to the next
     // morning: the night shift starts at 00:00 after he wakes at 22:00 the
     // evening before.
-    if (t.startMin < t.wakeLeadMin) {
+    if (shift.startMin < shift.wakeLeadMin) {
       start = start.add(const Duration(days: 1));
     }
     // Wake is a lead time before the shift, so the main meal lands before he
     // leaves. For the night shift that lands on the evening of [day].
-    wake = start.subtract(Duration(minutes: t.wakeLeadMin));
+    wake = start.subtract(Duration(minutes: shift.wakeLeadMin));
     shiftStart = start;
-    shiftEnd = start.add(Duration(minutes: t.durationMin));
-    sleep = shiftEnd.add(Duration(minutes: t.sleepAfterEndMin));
+    shiftEnd = start.add(Duration(minutes: shift.durationMin));
+    sleep = shiftEnd.add(Duration(minutes: shift.sleepAfterEndMin));
   } else {
     wake = _at(day, settings.offWakeMin);
     var bed = _at(day, settings.offSleepMin);
@@ -342,7 +349,7 @@ DayTimeline buildDayTimeline({
 
   final windows = <MealWindow>[];
 
-  if (shift.isWorkingShift) {
+  if (shift != null) {
     final start = shiftStart!;
     final end = shiftEnd!;
     // Main meal: before the shift, after waking.
@@ -409,9 +416,7 @@ DayTimeline buildDayTimeline({
 
   final caffeineCutoff = sleep.subtract(caffeineGap);
 
-  final factor = shift.isWorkingShift
-      ? 1 + settings.shiftEnergyPercent / 100
-      : 1.0;
+  final factor = shift != null ? 1 + settings.shiftEnergyPercent / 100 : 1.0;
   final target = (baseKcal * factor / 10).round() * 10.0;
 
   return DayTimeline(
