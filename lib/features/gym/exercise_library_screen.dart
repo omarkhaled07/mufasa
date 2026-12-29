@@ -10,17 +10,28 @@ import 'exercise_detail_screen.dart';
 import 'exercise_edit_dialog.dart';
 
 /// Searchable exercise list. When [onPick] is set, tapping returns the pick.
-class ExerciseLibraryScreen extends StatelessWidget {
+class ExerciseLibraryScreen extends StatefulWidget {
   const ExerciseLibraryScreen({super.key, this.onPick});
 
   final void Function(Exercise exercise)? onPick;
+
+  @override
+  State<ExerciseLibraryScreen> createState() => _ExerciseLibraryScreenState();
+}
+
+class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
+  /// Show only what he can do at home: bodyweight and furniture.
+  bool _homeOnly = false;
 
   @override
   Widget build(BuildContext context) {
     final gym = context.watch<GymState>();
     String? lastGroup;
     final children = <Widget>[];
-    for (final e in gym.exercises) {
+    final list = _homeOnly
+        ? gym.exercises.where((e) => e.equipment == 'bodyweight').toList()
+        : gym.exercises;
+    for (final e in list) {
       if (e.muscleGroup != lastGroup) {
         lastGroup = e.muscleGroup;
         children.add(Padding(
@@ -34,11 +45,13 @@ class ExerciseLibraryScreen extends StatelessWidget {
         title: Text(exerciseName(e)),
         subtitle: Text(
             '${S.isAr ? e.nameEn : e.nameAr} · ${equipmentLabel(e.equipment)}'),
-        trailing: onPick == null ? const Icon(Icons.chevron_right) : null,
-        onTap: onPick == null
+        trailing: widget.onPick == null
+            ? const Icon(Icons.chevron_right)
+            : null,
+        onTap: widget.onPick == null
             ? () => Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => ExerciseDetailScreen(exercise: e)))
-            : () => onPick!(e),
+            : () => widget.onPick!(e),
       ));
     }
     return Scaffold(
@@ -50,6 +63,30 @@ class ExerciseLibraryScreen extends StatelessWidget {
               decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search), hintText: S.search),
               onChanged: gym.searchExercises,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Gap.l),
+            child: Row(
+              children: [
+                FilterChip(
+                  avatar: const Icon(Icons.home_outlined, size: 16),
+                  label: Text(S.t('homeOnly')),
+                  selected: _homeOnly,
+                  onSelected: (v) => setState(() => _homeOnly = v),
+                ),
+                if (_homeOnly) ...[
+                  const SizedBox(width: Gap.s),
+                  Expanded(
+                    child: Text(
+                      S.t('homeOnlyHint'),
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
           Expanded(child: ListView(padding: const EdgeInsets.only(bottom: 88), children: children)),

@@ -2,6 +2,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import 'arnold_program.dart';
+import 'home_program.dart';
 import 'seed_data.dart';
 
 /// Local-only SQLite database. No accounts, no server.
@@ -9,7 +10,7 @@ class DatabaseHelper {
   DatabaseHelper._();
   static final DatabaseHelper instance = DatabaseHelper._();
 
-  static const int _version = 9;
+  static const int _version = 10;
 
   static Database? _db;
 
@@ -168,8 +169,15 @@ class DatabaseHelper {
         await _createShiftTables(database);
         await _seedExercises(database);
         await _seedRoutines(database);
+        await _markHomeExercises(database);
+        await _seedHomeRoutines(database);
       },
       onUpgrade: (database, oldVersion, newVersion) async {
+        if (oldVersion < 10) {
+          await _seedExercises(database);
+          await _markHomeExercises(database);
+          await _seedHomeRoutines(database);
+        }
         if (oldVersion < 9) {
           await _createShiftTables(database);
         }
@@ -355,6 +363,7 @@ class DatabaseHelper {
     for (final e in [
       ...SeedData.defaultExercises,
       ...ArnoldProgram.extraExercises,
+      ...HomeProgram.exercises,
     ]) {
       if (names.contains(e.nameEn)) continue;
       batch.insert(
@@ -365,6 +374,52 @@ class DatabaseHelper {
       );
     }
     await batch.commit(noResult: true);
+  }
+
+  /// Marks the bodyweight movements that were stored without an equipment
+  /// value, so home mode and the library filter can find them.
+  Future<void> _markHomeExercises(Database database) async {
+    final names = HomeProgram.existingHomeNames;
+    if (names.isEmpty) return;
+    final placeholders = List.filled(names.length, '?').join(',');
+    await database.rawUpdate(
+      "UPDATE exercises SET equipment = 'bodyweight' "
+      "WHERE name_en IN ($placeholders) AND (equipment IS NULL OR equipment = '')",
+      names,
+    );
+  }
+
+  /// Adds the home sessions as ordinary routines, once each, by name. A
+  /// routine he already has under the same name is left alone.
+  Future<void> _seedHomeRoutines(Database database) async {
+    final rows = await database.query('exercises', columns: ['id', 'name_en']);
+    final idByName = {
+      for (final r in rows) r['name_en'] as String: r['id'] as int,
+    };
+    final existing = await database.query('routines', columns: ['name']);
+    final taken = {for (final r in existing) r['name'] as String};
+    final now = DateTime.now().toIso8601String();
+    for (final routine in HomeProgram.sessions) {
+      if (taken.contains(routine.nameEn)) continue;
+      final routineId = await database.insert('routines', {
+        'name': routine.nameEn,
+        'name_ar': routine.nameAr,
+        'created_at': now,
+      });
+      var order = 0;
+      for (final item in routine.items) {
+        final exerciseId = idByName[item.exerciseEn];
+        if (exerciseId == null) continue;
+        await database.insert('routine_exercises', {
+          'routine_id': routineId,
+          'exercise_id': exerciseId,
+          'order_index': order++,
+          'target_sets': item.sets,
+          'target_reps': item.reps,
+          'superset_group': item.supersetGroup,
+        });
+      }
+    }
   }
 
   /// Preloads Omar's Arnold split the first time only.

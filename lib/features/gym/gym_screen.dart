@@ -9,6 +9,7 @@ import '../../theme.dart';
 import '../../widgets/common.dart';
 import 'active_workout_screen.dart';
 import 'exercise_library_screen.dart';
+import 'home_card.dart';
 import 'routine_form_screen.dart';
 import 'workout_detail_screen.dart';
 
@@ -83,6 +84,8 @@ class _RoutinesTab extends StatelessWidget {
               label: Text('${S.t('repeatLast')} (${gym.history.first.name})'),
             ),
           ],
+          const SizedBox(height: Gap.l),
+          const HomeCard(),
           const SizedBox(height: Gap.l),
           if (gym.routines.isEmpty)
             EmptyState(icon: Icons.list_alt_rounded, text: S.newRoutine),
