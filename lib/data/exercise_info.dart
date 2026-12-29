@@ -12,6 +12,7 @@ class ExerciseInfo {
     required this.level,
     required this.instructions,
     required this.images,
+    this.instructionsAr = const [],
   });
 
   final String id;
@@ -19,7 +20,18 @@ class ExerciseInfo {
   final List<String> secondary;
   final String level;
   final List<String> instructions;
+
+  /// Arabic steps when the guide ships them (the home movements do). Empty
+  /// means the Arabic UI falls back to the English steps.
+  final List<String> instructionsAr;
   final int images;
+
+  /// True when the Arabic UI is showing English steps, so the page can say so.
+  bool get stepsAreEnglish => instructionsAr.isEmpty;
+
+  /// The steps to show in the current language.
+  List<String> stepsFor(bool arabic) =>
+      arabic && instructionsAr.isNotEmpty ? instructionsAr : instructions;
 
   List<String> get imagePaths => [
     for (var i = 0; i < images; i++) 'assets/exercise_media/${id}_$i.jpg',
@@ -31,6 +43,9 @@ class ExerciseInfo {
     secondary: List<String>.from(j['secondary'] as List),
     level: (j['level'] as String?) ?? '',
     instructions: List<String>.from(j['instructions'] as List),
+    instructionsAr: j['instructions_ar'] is List
+        ? List<String>.from(j['instructions_ar'] as List)
+        : const [],
     images: (j['images'] as num).toInt(),
   );
 }

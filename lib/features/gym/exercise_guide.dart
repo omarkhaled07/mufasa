@@ -61,20 +61,25 @@ class _ExerciseMediaState extends State<ExerciseMedia> {
       borderRadius: BorderRadius.circular(Gap.m),
       child: AspectRatio(
         aspectRatio: 4 / 3,
-        child: paths.isEmpty
+        child: widget.info != null && paths.isEmpty
+            ? _noPhoto(context)
+            : paths.isEmpty
             ? ColoredBox(
                 color: scheme.surfaceContainerHighest,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.fitness_center,
-                        size: 44, color: scheme.onSurfaceVariant),
+                    Icon(
+                      Icons.fitness_center,
+                      size: 44,
+                      color: scheme.onSurfaceVariant,
+                    ),
                     const SizedBox(height: Gap.s),
-                    Text(S.noGuide,
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(color: scheme.onSurfaceVariant)),
+                    Text(
+                      S.noGuide,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
                   ],
                 ),
               )
@@ -98,9 +103,43 @@ class _ExerciseMediaState extends State<ExerciseMedia> {
   }
 
   Widget _img(String path) => ColoredBox(
-        color: Colors.white,
-        child: Image.asset(path, fit: BoxFit.contain, gaplessPlayback: true),
-      );
+    color: Colors.white,
+    child: Image.asset(
+      path,
+      fit: BoxFit.contain,
+      gaplessPlayback: true,
+      // A missing file used to leave an empty box that looked like a broken
+      // app. Say what it is instead, and keep the steps below it useful.
+      errorBuilder: (context, error, stack) => _noPhoto(context),
+    ),
+  );
+
+  Widget _noPhoto(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ColoredBox(
+      color: scheme.surfaceContainerHighest,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.image_not_supported_outlined,
+            size: 40,
+            color: scheme.onSurfaceVariant,
+          ),
+          const SizedBox(height: Gap.s),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Gap.l),
+            child: Text(
+              S.t('noPhotoForMovement'),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 bool _hasArabic(String t) => RegExp(r'[\u0600-\u06FF]').hasMatch(t);
@@ -108,8 +147,11 @@ bool _hasArabic(String t) => RegExp(r'[\u0600-\u06FF]').hasMatch(t);
 /// Main / secondary muscles and numbered how-to steps. The user's own entries
 /// win over the bundled guide field by field.
 class ExerciseGuideSections extends StatelessWidget {
-  const ExerciseGuideSections(
-      {super.key, required this.exercise, required this.info});
+  const ExerciseGuideSections({
+    super.key,
+    required this.exercise,
+    required this.info,
+  });
 
   final Exercise exercise;
   final ExerciseInfo? info;
@@ -127,33 +169,33 @@ class ExerciseGuideSections extends StatelessWidget {
         ? [for (final k in exercise.secondary) S.muscle(k)]
         : [
             for (final k in info?.secondary ?? const <String>[])
-              ExerciseGuide.muscle(k, ar: ar)
+              ExerciseGuide.muscle(k, ar: ar),
           ];
     secondary.removeWhere(primary.contains);
     final ownSteps = exercise.notes.trim().isNotEmpty;
     final steps = ownSteps
         ? exercise.notes
-            .split('\n')
-            .map((l) => l.trim())
-            .where((l) => l.isNotEmpty)
-            .toList()
-        : (info?.instructions ?? const <String>[]);
+              .split('\n')
+              .map((l) => l.trim())
+              .where((l) => l.isNotEmpty)
+              .toList()
+        : (info?.stepsFor(ar) ?? const <String>[]);
 
     Widget chips(List<String> labels, {required bool main}) => Wrap(
-          spacing: Gap.s,
-          runSpacing: Gap.s,
-          children: [
-            for (final l in labels)
-              Chip(
-                label: Text(l),
-                backgroundColor: main
-                    ? theme.colorScheme.primaryContainer
-                    : theme.colorScheme.surfaceContainerHighest,
-                side: BorderSide.none,
-                visualDensity: VisualDensity.compact,
-              ),
-          ],
-        );
+      spacing: Gap.s,
+      runSpacing: Gap.s,
+      children: [
+        for (final l in labels)
+          Chip(
+            label: Text(l),
+            backgroundColor: main
+                ? theme.colorScheme.primaryContainer
+                : theme.colorScheme.surfaceContainerHighest,
+            side: BorderSide.none,
+            visualDensity: VisualDensity.compact,
+          ),
+      ],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -180,12 +222,15 @@ class ExerciseGuideSections extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(S.howTo, style: theme.textTheme.titleSmall),
-                if (ar && !ownSteps)
+                if (ar && !ownSteps && (info?.stepsAreEnglish ?? true))
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(S.howToNoteEn,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant)),
+                    child: Text(
+                      S.howToNoteEn,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ),
                 const SizedBox(height: Gap.m),
                 for (var i = 0; i < steps.length; i++)
@@ -197,8 +242,10 @@ class ExerciseGuideSections extends StatelessWidget {
                         CircleAvatar(
                           radius: 12,
                           backgroundColor: theme.colorScheme.primaryContainer,
-                          child: Text('${i + 1}',
-                              style: theme.textTheme.labelSmall),
+                          child: Text(
+                            '${i + 1}',
+                            style: theme.textTheme.labelSmall,
+                          ),
                         ),
                         const SizedBox(width: Gap.m),
                         Expanded(
@@ -206,11 +253,14 @@ class ExerciseGuideSections extends StatelessWidget {
                             textDirection: _hasArabic(steps[i])
                                 ? TextDirection.rtl
                                 : (ownSteps
-                                    ? Directionality.of(context)
-                                    : TextDirection.ltr),
-                            child: Text(steps[i],
-                                style: theme.textTheme.bodyMedium
-                                    ?.copyWith(height: 1.45)),
+                                      ? Directionality.of(context)
+                                      : TextDirection.ltr),
+                            child: Text(
+                              steps[i],
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                height: 1.45,
+                              ),
+                            ),
                           ),
                         ),
                       ],

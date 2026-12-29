@@ -159,7 +159,11 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                '${S.muscle(_exercise.muscleGroup)} · ${equipmentLabel(_exercise.equipment)}',
+                [
+                  S.muscle(_exercise.muscleGroup),
+                  if (_exercise.equipment.trim().isNotEmpty)
+                    equipmentLabel(_exercise.equipment),
+                ].join(' · '),
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 12),

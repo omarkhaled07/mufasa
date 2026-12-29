@@ -178,6 +178,12 @@ void main() {
     return state;
   }
 
+  PlanState readyPlan(SettingsState settings) {
+    final state = PlanState(settings);
+    state.loading = false;
+    return state;
+  }
+
   Widget app(
     String lang,
     Brightness b,
@@ -199,6 +205,7 @@ void main() {
           value: adaptive ?? readyAdaptive(settings),
         ),
         ChangeNotifierProvider<ProgressState>.value(value: previewProgress()),
+        ChangeNotifierProvider<PlanState>.value(value: readyPlan(settings)),
       ],
       child: RepaintBoundary(
         key: const ValueKey('shot'),

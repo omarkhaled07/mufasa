@@ -48,7 +48,9 @@ app.*.map.json
 .widget_preview/
 
 # Third-party exercise demo images: kept on the build machine only.
-assets/exercise_media/*.jpg
+# Exercise artwork is public domain (free-exercise-db, Unlicense) and is
+# shipped now, so the app never opens with an empty picture.
+!assets/exercise_media/*.jpg
 
 # Local signing config (paths only, never committed)
 android/key.properties

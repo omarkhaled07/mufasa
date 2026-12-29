@@ -3,14 +3,15 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sahha/data/arnold_program.dart';
+import 'package:sahha/data/home_program.dart';
 import 'package:sahha/data/models.dart';
 import 'package:sahha/data/seed_data.dart';
 
 void main() {
   exerciseModelTests();
   test('every guide entry matches a library exercise and has its photos', () {
-    // The demo photos are third-party and deliberately not in the repository,
-    // so a bare checkout skips the file check instead of failing it.
+    // The photos ship with the app; a bare checkout without them skips the
+    // file check instead of failing it.
     final hasMedia = Directory('assets/exercise_media').existsSync();
     final db = jsonDecode(
       File('assets/exercise_db.json').readAsStringSync(),
@@ -18,6 +19,7 @@ void main() {
     final names = {
       for (final e in SeedData.defaultExercises) e.nameEn,
       for (final e in ArnoldProgram.extraExercises) e.nameEn,
+      for (final e in HomeProgram.exercises) e.nameEn,
     };
     expect(db.length, greaterThan(50));
     for (final entry in db.entries) {
