@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 import 'arnold_program.dart';
 import 'home_program.dart';
+import 'routine_seed.dart';
 import 'seed_data.dart';
 
 /// Local-only SQLite database. No accounts, no server.
@@ -406,18 +407,27 @@ class DatabaseHelper {
         'name_ar': routine.nameAr,
         'created_at': now,
       });
-      var order = 0;
-      for (final item in routine.items) {
-        final exerciseId = idByName[item.exerciseEn];
-        if (exerciseId == null) continue;
+      final seed = routineItemRows(routine, idByName);
+      for (final row in seed.rows) {
         await database.insert('routine_exercises', {
           'routine_id': routineId,
-          'exercise_id': exerciseId,
-          'order_index': order++,
-          'target_sets': item.sets,
-          'target_reps': item.reps,
-          'superset_group': item.supersetGroup,
+          ...row,
         });
+      }
+      // A routine that lost a movement is worse than none: drop it rather than
+      // leave an empty shell he would open and find nothing in.
+      if (!seed.isComplete) {
+        await database.delete(
+          'routine_exercises',
+          where: 'routine_id = ?',
+          whereArgs: [routineId],
+        );
+        await database.delete(
+          'routines',
+          where: 'id = ?',
+          whereArgs: [routineId],
+        );
+        taken.remove(routine.nameEn);
       }
     }
   }

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sahha/data/arnold_program.dart';
 import 'package:sahha/data/home_program.dart';
+import 'package:sahha/data/routine_seed.dart';
 import 'package:sahha/data/seed_data.dart';
 import 'package:sahha/l10n/app_strings.dart';
 
@@ -100,6 +101,52 @@ void main() {
     test('byName finds a session and returns null for anything else', () {
       expect(HomeProgram.byName('Home B - Legs & glutes'), isNotNull);
       expect(HomeProgram.byName('Arnold Day 1 - Chest & Back'), isNull);
+    });
+  });
+
+  group('seeding the routines', () {
+    // The database resolves exercise names to ids; this is the same map.
+    final names = library.keys.toList();
+    final idByName = {
+      for (var i = 0; i < names.length; i++) names[i]: i + 1,
+    };
+
+    test('every home routine seeds with all of its movements', () {
+      for (final session in HomeProgram.sessions) {
+        final seed = routineItemRows(session, idByName);
+        expect(seed.missing, isEmpty, reason: '${session.nameEn} lost a name');
+        expect(seed.rows.length, session.items.length,
+            reason: '${session.nameEn} seeded ${seed.rows.length} of '
+                '${session.items.length}');
+        expect(seed.rows, isNotEmpty);
+        for (final row in seed.rows) {
+          expect(row['target_sets'] as int, greaterThan(0));
+          expect(row['target_reps'] as int, greaterThan(0));
+        }
+      }
+    });
+
+    test('the gym program still seeds completely', () {
+      for (final routine in ArnoldProgram.routines) {
+        final seed = routineItemRows(routine, idByName);
+        expect(seed.missing, isEmpty, reason: routine.nameEn);
+        expect(seed.rows.length, routine.items.length);
+      }
+    });
+
+    test('an unknown movement is reported instead of silently dropped', () {
+      const broken = SeedRoutine(
+        nameEn: 'Broken',
+        nameAr: 'مكسور',
+        items: [
+          SeedRoutineItem('Push-up', 3, 10),
+          SeedRoutineItem('Bench press on the moon', 3, 10),
+        ],
+      );
+      final seed = routineItemRows(broken, idByName);
+      expect(seed.isComplete, isFalse);
+      expect(seed.missing, ['Bench press on the moon']);
+      expect(seed.rows.length, 1);
     });
   });
 
