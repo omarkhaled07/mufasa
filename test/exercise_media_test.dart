@@ -121,6 +121,28 @@ void main() {
     },
   );
 
+  test('every movement in the app has Arabic steps', () async {
+    // The Arabic page must never fall back to the English how-to text.
+    for (final name in <String>{
+      ...SeedData.defaultExercises.map((e) => e.nameEn),
+      ...ArnoldProgram.extraExercises.map((e) => e.nameEn),
+      ...HomeProgram.exercises.map((e) => e.nameEn),
+    }) {
+      final info = await ExerciseGuide.forName(name);
+      if (info == null) continue;
+      expect(info.instructionsAr, isNotEmpty, reason: name);
+      expect(info.stepsAreEnglish, isFalse, reason: name);
+      for (final step in info.instructionsAr) {
+        expect(step.trim(), isNotEmpty, reason: name);
+        expect(
+          RegExp(r'[A-Za-z]{4,}').hasMatch(step),
+          isFalse,
+          reason: '$name has a step with Latin text: $step',
+        );
+      }
+    }
+  });
+
   testWidgets('every referenced picture loads from the bundle and decodes',
       (tester) async {
     final paths = <String>{};

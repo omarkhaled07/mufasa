@@ -18,7 +18,13 @@
    "Repeat the movement for the prescribed amount of repetitions.",
    "When you are done, place the bar back in the rack."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "نام على بنش مستوي، وإيديك على البار أعرض من كتفك شوية.",
+   "شيل البار من الحامل ونزّله على صدرك بالراحة.",
+   "لما البار يلمس نص صدرك، ادفعه لفوق لحد ما إيديك تستقيم.",
+   "نزّل تاني بالراحة، من غير ما ترفع وسطك عن البنش."
+  ]
  },
  "Incline dumbbell press": {
   "id": "Incline_Dumbbell_Press",
@@ -41,7 +47,13 @@
    "Repeat the movement for the prescribed amount of repetitions.",
    "When you are done, place the dumbbells back on your thighs and then on the floor. This is the safest manner to release the dumbbells."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اضبط البنش على ميل من 30 لـ 45 درجة ونام عليه.",
+   "امسك دامبل في كل إيد وحطهم على جنب صدرك.",
+   "ادفع الدامبل لفوق لحد ما إيديك تقرب تتقابل.",
+   "نزّل بالراحة لحد ما تحس بشد في صدرك."
+  ]
  },
  "Dumbbell chest fly": {
   "id": "Dumbbell_Flyes",
@@ -59,7 +71,12 @@
    "Return your arms back to the starting position as you squeeze your chest muscles and breathe out. Tip: Make sure to use the same arc of motion used to lower the weights.",
    "Hold for a second at the contracted position and repeat the movement for the prescribed amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "نام على بنش مستوي وامسك دامبل في كل إيد فوق صدرك، والكوع مرفوع شوية.",
+   "افتح إيديك على الجنب لحد ما تحس بشد في صدرك.",
+   "رجّع إيديك لفوق بالراحة كأنك بتضم حاجة بينهم."
+  ]
  },
  "Cable crossover": {
   "id": "Cable_Crossover",
@@ -79,7 +96,13 @@
    "Return your arms back to the starting position as you breathe out. Make sure to use the same arc of motion used to lower the weights.",
    "Hold for a second at the starting position and repeat the movement for the prescribed amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف في نص الجهاز، امسك المقبضين وخُط خطوة واحدة لقدام.",
+   "ميّل جسمك لقدام شوية، والكوع مرفوع بسيط وثابت.",
+   "قرّب إيديك لبعض قدام نص جسمك من غير ما الكوع يتني.",
+   "رجّعهم بالراحة لحد ما تحس بشد في صدرك."
+  ]
  },
  "Machine chest press": {
   "id": "Leverage_Chest_Press",
@@ -99,7 +122,12 @@
    "Press the handles forward by extending through the elbow.",
    "After a brief pause at the top, return the weight just above the start position, keeping tension on the muscles by not returning the weight to the stops until the set is complete."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اضبط الكرسي بحيث المقابض تبقى في مستوى صدرك.",
+   "امسك المقابض ودفعهم لقدام لحد ما إيديك تستقيم.",
+   "رجّع بالراحة من غير ما تسيب الوزن يرتخي على الجهاز."
+  ]
  },
  "Push-up": {
   "id": "Pushups",
@@ -119,7 +147,12 @@
    "Now breathe out and press your upper body back up to the starting position while squeezing your chest.",
    "After a brief pause at the top contracted position, you can begin to lower yourself downward again for as many repetitions as needed."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "حط إيديك على الأرض أعرض من كتفك شوية، وجسمك خط مستقيم من راسك لعقبك.",
+   "نزّل صدرك ناحية الأرض بثني الكوع.",
+   "ادفع نفسك لفوق من غير ما وسطك ينزل."
+  ]
  },
  "Dips": {
   "id": "Dips_-_Chest_Version",
@@ -139,7 +172,12 @@
    "Once you feel the stretch, use your chest to bring your body back to the starting position as you breathe out. Tip: Remember to squeeze the chest at the top of the movement for a second.",
    "Repeat the movement for the prescribed amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "امسك المتوازي وارفع نفسك وإيديك مستقيمة.",
+   "نزّل جسمك بثني الكوع لحد ما تحس بشد في صدرك.",
+   "ادفع نفسك لفوق تاني، وميّل جسمك لقدام شوية لو عايز تشتغل الصدر أكتر."
+  ]
  },
  "Pull-up": {
   "id": "Pullups",
@@ -160,7 +198,12 @@
    "After a second on the contracted position, start to inhale and slowly lower your torso back to the starting position when your arms are fully extended and the lats are fully stretched.",
    "Repeat this motion for the prescribed amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "امسك العقلة بقبضة أعرض من كتفك والكف لبرا.",
+   "اسحب نفسك لفوق لحد ما دقنك تعدّي البار.",
+   "نزّل نفسك بالراحة لحد ما إيديك تستقيم."
+  ]
  },
  "Lat pulldown": {
   "id": "Wide-Grip_Lat_Pulldown",
@@ -183,7 +226,12 @@
    "After a second at the contracted position squeezing your shoulder blades together, slowly raise the bar back to the starting position when your arms are fully extended and the lats are fully stretched. Inhale during this portion of the movement.",
    "Repeat this motion for the prescribed amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اقعد وثبّت رجلك تحت المسند، وامسك البار قبضة واسعة.",
+   "اسحب البار لحد ما يلمس أعلى صدرك، والكوع ينزل على الجنب.",
+   "رجّع البار لفوق بالراحة من غير ما جسمك يتزحلق."
+  ]
  },
  "Barbell row": {
   "id": "Bent_Over_Barbell_Row",
@@ -204,7 +252,12 @@
    "Then inhale and slowly lower the barbell back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف وإيديك على البار أعرض من كتفك، وميّل جسمك لقدام من الوسط والركبة متنية شوية.",
+   "اسحب البار ناحية بطنك وضهرك مستقيم.",
+   "نزّل البار بالراحة من غير ما ضهرك يتقوس."
+  ]
  },
  "Seated cable row": {
   "id": "Seated_Cable_Rows",
@@ -226,7 +279,12 @@
    "Keeping the torso stationary, pull the handles back towards your torso while keeping the arms close to it until you touch the abdominals. Breathe out as you perform that movement. At that point you should be squeezing your back muscles hard. Hold that contraction for a second and slowly go back to the original position while breathing in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اقعد والركبة متنية شوية، وامسك المقبض وإيديك مستقيمة.",
+   "اسحب المقبض ناحية بطنك وضم كتافك لورا.",
+   "رجّع بالراحة من غير ما تلف جسمك."
+  ]
  },
  "Chest supported row": {
   "id": "Lying_T-Bar_Row",
@@ -248,7 +306,12 @@
    "After a second contraction at the top of the movement, as you inhale, slowly go back down to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "نام على المسند بصدرك وامسك المقابض.",
+   "اسحب الوزن لفوق ناحية صدرك وضم كتافك لورا.",
+   "نزّل بالراحة من غير ما تسيب الوزن يوقع."
+  ]
  },
  "Deadlift": {
   "id": "Barbell_Deadlift",
@@ -275,7 +338,13 @@
    "Go back to the starting position by bending at the knees while simultaneously leaning the torso forward at the waist while keeping the back straight. When the weights on the bar touch the floor you are back at the starting position and ready to perform another repetition.",
    "Perform the amount of repetitions prescribed in the program."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف والبار قدامك ورجلك بعرض الحوض، وامسك البار أعرض من رجلك شوية.",
+   "نزّل وسطك وحافظ على ضهرك مستقيم وصدرك مرفوع.",
+   "قوم بواسطة رجلك ووسطك مع بعض، والبار لازق في جسمك.",
+   "نزّل البار بنفس الطريقة من غير ما ضهرك يتقوس."
+  ]
  },
  "Overhead barbell press": {
   "id": "Standing_Military_Press",
@@ -296,7 +365,12 @@
    "Lift the bar back up to the starting position as you exhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف والبار على أعلى صدرك، وإيديك أعرض من كتفك شوية.",
+   "ادفع البار لفوق لحد ما إيديك تستقيم من غير ما تلف ضهرك لورا.",
+   "نزّل البار بالراحة لحد صدرك."
+  ]
  },
  "Seated dumbbell shoulder press": {
   "id": "Dumbbell_Shoulder_Press",
@@ -317,7 +391,12 @@
    "Then, after a brief pause at the top contracted position, slowly lower the weights back down to the starting position while inhaling.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اقعد على كرسي بمسند وامسك دامبل في كل إيد على مستوى ودنك.",
+   "ادفع الدامبل لفوق لحد ما إيديك تقرب تتقابل.",
+   "نزّل بالراحة لحد ما الكوع يبقى في مستوى كتفك."
+  ]
  },
  "Lateral raise": {
   "id": "Side_Lateral_Raise",
@@ -334,7 +413,12 @@
    "Lower the dumbbells back down slowly to the starting position as you inhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف وامسك دامبل في كل إيد على جنبك، والكوع مرفوع بسيط.",
+   "ارفع إيديك على الجنب لحد مستوى كتفك.",
+   "نزّل بالراحة من غير ما تتأرجح."
+  ]
  },
  "Rear delt fly": {
   "id": "Reverse_Flyes",
@@ -353,7 +437,12 @@
    "Feel the contraction and slowly lower the weights back down to the starting position while inhaling.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "ميّل جسمك لقدام من الوسط وامسك دامبل في كل إيد تحت صدرك.",
+   "افتح إيديك على الجنب والكوع مرفوع بسيط.",
+   "ارجع بالراحة من غير ما ترفع جسمك لفوق."
+  ]
  },
  "Face pull": {
   "id": "Face_Pull",
@@ -369,7 +458,12 @@
   "instructions": [
    "Facing a high pulley with a rope or dual handles attached, pull the weight directly towards your face, separating your hands as you do so. Keep your upper arms parallel to the ground."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "ثبّت الحبل على مستوى وشك وامسك أطرافه.",
+   "اسحب ناحية وشك وافتح إيديك على الجنب.",
+   "رجّع بالراحة وكرر."
+  ]
  },
  "Barbell shrug": {
   "id": "Barbell_Shrug",
@@ -386,7 +480,12 @@
    "Slowly return to the starting position as you breathe in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف وامسك البار قدامك وإيديك مستقيمة.",
+   "ارفع كتافك لفوق ناحية ودنك من غير ما تلف الكوع.",
+   "استنى لحظة ونزّل بالراحة."
+  ]
  },
  "Barbell bicep curl": {
   "id": "Barbell_Curl",
@@ -406,7 +505,12 @@
    "Slowly begin to bring the bar back to starting position as your breathe in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف وامسك البار بقبضة تحت، أعرض من كتفك شوية.",
+   "اطلع البار بثني الكوع من غير ما الكوع يتحرك لقدام.",
+   "نزّل بالراحة لحد ما إيدك تستقيم."
+  ]
  },
  "Dumbbell bicep curl": {
   "id": "Dumbbell_Bicep_Curl",
@@ -425,7 +529,12 @@
    "Then, inhale and slowly begin to lower the dumbbells back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف وامسك دامبل في كل إيد والكف لقدام.",
+   "اطلع الدامبل بثني الكوع والكوع ثابت جنب جسمك.",
+   "نزّل بالراحة."
+  ]
  },
  "Hammer curl": {
   "id": "Hammer_Curls",
@@ -443,7 +552,12 @@
    "After the brief pause, inhale and slowly begin the lower the dumbbells back down to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "امسك الدامبل بقبضة عمودية والكفين في بعض.",
+   "اطلع بثني الكوع والكوع ثابت جنب جسمك.",
+   "نزّل بالراحة."
+  ]
  },
  "Preacher curl": {
   "id": "Preacher_Curl",
@@ -461,7 +575,12 @@
    "As you exhale, use the biceps to curl the weight up until your biceps is fully contracted and the bar is at shoulder height. Squeeze the biceps hard and hold this position for a second.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اقعد على كرسي البريلر وحط ضهر إيدك على المسند المائل.",
+   "اطلع البار بثني الكوع لحد ما يبقى قريب من كتفك.",
+   "نزّل بالراحة لحد ما إيدك تقرب تستقيم."
+  ]
  },
  "Cable tricep pushdown": {
   "id": "Triceps_Pushdown",
@@ -479,7 +598,12 @@
    "After a second hold at the contracted position, bring the bar slowly up to the starting point. Breathe in as you perform this step.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف قدام الجهاز وامسك البار أو الحبل، والكوع لازق في جنبك.",
+   "دفع الوزن لتحت لحد ما إيدك تستقيم.",
+   "رجّع بالراحة من غير ما الكوع يتحرك."
+  ]
  },
  "Overhead tricep extension": {
   "id": "Standing_Dumbbell_Triceps_Extension",
@@ -497,7 +621,12 @@
    "Go back to the starting position by using the triceps to raise the dumbbell. Breathe out as you perform this step.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "امسك الدامبل بإيديك الاتنين وارفعه فوق راسك.",
+   "نزّل الدامبل ورا راسك بثني الكوع والكوع ثابت.",
+   "اطلع بالراحة لحد ما إيدك تستقيم."
+  ]
  },
  "Skull crusher": {
   "id": "EZ-Bar_Skullcrusher",
@@ -516,7 +645,12 @@
    "Lift the bar back to the starting position by extending the elbow and exhaling.",
    "Repeat."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "نام على بنش وامسك البار بإيديك رافعه فوق صدرك.",
+   "نزّل البار ناحية جبهتك بثني الكوع من غير ما الكوع يتحرك.",
+   "اطلع بالراحة لحد ما إيدك تستقيم."
+  ]
  },
  "Barbell back squat": {
   "id": "Barbell_Full_Squat",
@@ -540,7 +674,13 @@
    "Begin to raise the bar as you exhale by pushing the floor with the heel or middle of your foot as you straighten the legs and extend the hips to go back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف والبار على كتافك ورجلك بعرض كتفك.",
+   "نزّل وسطك ورجلك لورا كأنك بتقعد، وصدرك مرفوع وضهرك مستقيم.",
+   "نزّل لحد ما فخدك يبقى موازي للأرض أو أقل.",
+   "اطلع تاني بدفع رجلك في الأرض."
+  ]
  },
  "Front squat": {
   "id": "Front_Barbell_Squat",
@@ -563,7 +703,12 @@
    "Begin to raise the bar as you exhale by pushing the floor mainly with the middle of your foot as you straighten the legs again and go back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "حط البار على مقدمة كتافك وإيديك مرفوعة تحته.",
+   "نزّل وسطك وصدرك مرفوع والكوع لفوق.",
+   "اطلع تاني بدفع رجلك في الأرض."
+  ]
  },
  "Leg press": {
   "id": "Leg_Press",
@@ -585,7 +730,12 @@
    "Pushing mainly with the heels of your feet and using the quadriceps go back to the starting position as you exhale.",
    "Repeat for the recommended amount of repetitions and ensure to lock the safety pins properly once you are done. You do not want that platform falling on you fully loaded."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اقعد على الجهاز وحط رجلك على المنصة بعرض كتفك.",
+   "فك أمان الجهاز ونزّل المنصة بثني الركبة لحد 90 درجة.",
+   "ادفع المنصة لفوق من غير ما تقفل الركبة تمامًا."
+  ]
  },
  "Hack squat": {
   "id": "Hack_Squat",
@@ -609,7 +759,12 @@
    "Begin to raise the unit as you exhale by pushing the floor with mainly with the heel of your foot as you straighten the legs again and go back to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اقعد على الجهاز وضهرك لازق في المسند وكتافك تحت الوسادات.",
+   "نزّل بثني الركبة لحد ما فخدك يبقى موازي للمنصة.",
+   "ادفع لفوق من غير ما الركبة تقفل تمامًا."
+  ]
  },
  "Romanian deadlift": {
   "id": "Romanian_Deadlift",
@@ -631,7 +786,12 @@
    "Once you are standing completely straight up, lower the bar by pushing the hips back, only slightly bending the knees, unlike when squatting. Tip: Take a deep breath at the start of the movement and keep your chest up. Hold your breath as you lower and exhale as you complete the movement.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف وامسك البار قدامك والركبة متنية شوية.",
+   "نزّل البار على طول رجلك بميل جسمك لقدام من الوسط.",
+   "لما تحس بشد في خلفية الفخذ، اطلع تاني بضم وسطك."
+  ]
  },
  "Leg extension": {
   "id": "Leg_Extensions",
@@ -648,7 +808,12 @@
    "Slowly lower the weight back to the original position as you inhale, ensuring that you do not go past the 90-degree angle limit.",
    "Repeat for the recommended amount of times."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اقعد على الجهاز وحط رجلك تحت الوسادة.",
+   "اطلع رجلك لفوق لحد ما تستقيم.",
+   "نزّل بالراحة."
+  ]
  },
  "Lying leg curl": {
   "id": "Lying_Leg_Curls",
@@ -665,7 +830,12 @@
    "As you exhale, curl your legs up as far as possible without lifting the upper legs from the pad. Once you hit the fully contracted position, hold it for a second.",
    "As you inhale, bring the legs back to the initial position. Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "نام على بطنك على الجهاز وحط رجلك تحت الوسادة.",
+   "اطلع الوسادة ناحية أردافك بثني الركبة.",
+   "نزّل بالراحة."
+  ]
  },
  "Bulgarian split squat": {
   "id": "Split_Squat_with_Dumbbells",
@@ -685,7 +855,12 @@
    "Begin by descending, flexing your knee and hip to lower your body down. Maintain good posture througout the movement. Keep the front knee in line with the foot as you perform the exercise.",
    "At the bottom of the movement, drive through the heel to extend the knee and hip to return to the starting position."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "حط رجل ورا على بنش ورجلك التانية لقدام.",
+   "نزّل بثني الركبة اللي لقدام لحد ما فخدك يبقى موازي للأرض.",
+   "اطلع تاني وكرر، وبعدين بدّل الرجل."
+  ]
  },
  "Walking lunge": {
   "id": "Barbell_Walking_Lunge",
@@ -706,7 +881,12 @@
    "Drive through the heel of your lead foot and extend both knees to raise yourself back up.",
    "Step forward with your rear foot, repeating the lunge on the opposite leg."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "حط البار على كتافك أو امسك دامبل في كل إيد.",
+   "خُط خطوة كبيرة لقدام ونزّل رجلك اللي ورا لحد ما ركبتك تقرب من الأرض.",
+   "اطلع وكمّل بالرجل التانية."
+  ]
  },
  "Standing calf raise": {
   "id": "Standing_Calf_Raises",
@@ -724,7 +904,12 @@
    "Go back slowly to the starting position as you breathe in by lowering your heels as you bend the ankles until calves are stretched.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف على الجهاز وكتافك تحت الوسادة ومقدمة رجلك على الحرف.",
+   "ارفع كعبك لفوق بأقصى حاجة.",
+   "نزّل كعبك لتحت بالراحة لحد ما تحس بشد."
+  ]
  },
  "Seated calf raise": {
   "id": "Seated_Calf_Raise",
@@ -743,7 +928,12 @@
    "Raise the heels by extending the ankles as high as possible as you contract the calves and breathe out. Hold the top contraction for a second.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اقعد والوسادة على ركبتك ومقدمة رجلك على الحرف.",
+   "ارفع كعبك لفوق.",
+   "نزّل بالراحة."
+  ]
  },
  "Hip thrust": {
   "id": "Barbell_Hip_Thrust",
@@ -762,7 +952,12 @@
    "Roll the bar so that it is directly above your hips, and lean back against the bench so that your shoulder blades are near the top of it.",
    "Begin the movement by driving through your feet, extending your hips vertically through the bar. Your weight should be supported by your shoulder blades and your feet. Extend as far as possible, then reverse the motion to return to the starting position."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "استند بكتافك على بنش والبار على وسطك ورجلك متنية.",
+   "اطلع وسطك لفوق لحد ما جسمك يبقى خط مستقيم.",
+   "نزّل بالراحة وكرر."
+  ]
  },
  "Glute bridge": {
   "id": "Barbell_Glute_Bridge",
@@ -781,7 +976,12 @@
    "Begin the movement by driving through with your heels, extending your hips vertically through the bar. Your weight should be supported by your upper back and the heels of your feet.",
    "Extend as far as possible, then reverse the motion to return to the starting position."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "نام على ضهرك والبار على وسطك ورجلك متنية.",
+   "اطلع وسطك لفوق واضغط على أردافك.",
+   "نزّل بالراحة."
+  ]
  },
  "Crunch": {
   "id": "Crunches",
@@ -800,7 +1000,12 @@
    "After the one second contraction, begin to come down slowly again to the starting position as you inhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "نام على ضهرك ورجلك متنية وإيديك جنب راسك.",
+   "اطلع كتفك من الأرض بضم بطنك.",
+   "نزّل بالراحة."
+  ]
  },
  "Hanging leg raise": {
   "id": "Hanging_Leg_Raise",
@@ -817,7 +1022,12 @@
    "Go back slowly to the starting position as you breathe in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اتعلق في العقلة وإيديك مستقيمة.",
+   "ارفع رجلك لفوق بضم بطنك.",
+   "نزّل بالراحة من غير ما تتأرجح."
+  ]
  },
  "Plank": {
   "id": "Plank",
@@ -832,7 +1042,12 @@
    "Get into a prone position on the floor, supporting your weight on your toes and your forearms. Your arms are bent and directly below the shoulder.",
    "Keep your body straight at all times, and hold this position as long as possible. To increase difficulty, an arm or leg can be raised."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "حط كوعك تحت كتفك وقف على أطراف رجلك.",
+   "خلي جسمك خط مستقيم من راسك لعقبك واضغط بطنك.",
+   "استنى من غير ما وسطك ينزل."
+  ]
  },
  "Cable crunch": {
   "id": "Cable_Crunch",
@@ -851,7 +1066,12 @@
    "Slowly return to the starting position as you inhale. Tip: Make sure that you keep constant tension on the abs throughout the movement. Also, do not choose a weight so heavy that the lower back handles the brunt of the work.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اركع قدام الجهاز وامسك الحبل جنب راسك.",
+   "اضم بطنك ونزّل كتفك ناحية فخدك.",
+   "ارجع بالراحة."
+  ]
  },
  "Ab wheel rollout": {
   "id": "Barbell_Ab_Rollout",
@@ -871,7 +1091,12 @@
    "After a second contraction at the top, start to roll the barbell back forward to the starting position slowly as you inhale.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اركع وامسك العجلة قدام ركبتك.",
+   "دحرج العجلة لقدام بميل جسمك، وبطنك مشدود.",
+   "ارجع بالراحة من غير ما وسطك ينزل."
+  ]
  },
  "Treadmill run": {
   "id": "Running_Treadmill",
@@ -890,7 +1115,12 @@
    "To begin, step onto the treadmill and select the desired option from the menu. Most treadmills have a manual setting, or you can select a program to run. Typically, you can enter your age and weight to estimate the amount of calories burned during exercise. Elevation can be adjusted to change the intensity of the workout.",
    "Treadmills offer convenience, cardiovascular benefits, and usually have less impact than running outside. A 150 lb person will burn over 450 calories running 8 miles per hour for 30 minutes. Maintain proper posture as you run, and only hold onto the handles when necessary, such as when dismounting or checking your heart rate."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "ابدأ بمشي خفيف دقيقتين تسخين.",
+   "زوّد السرعة للسرعة اللي تعرف تكملها، وجسمك مستقيم وإيديك مرتاحة.",
+   "نزّل السرعة بالتدريج في آخر دقيقتين."
+  ]
  },
  "Stationary bike": {
   "id": "Recumbent_Bike",
@@ -910,7 +1140,12 @@
    "Select the desired option from the menu. You may have to start pedaling to turn it on. You can use the manual setting, or you can select a program to use. Typically, you can enter your age and weight to estimate the amount of calories burned during exercise. The level of resistance can be changed throughout the workout. The handles can be used to monitor your heart rate to help you stay at an appropriate intensity.",
    "Recumbent bikes offer convenience, cardiovascular benefits, and have less impact than other activities. A 150 lb person will burn about 230 calories cycling at a moderate rate for 30 minutes, compared to 450 calories or more running."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اضبط ارتفاع الكرسي بحيث رجلك تبقى شبه مستقيمة في آخر الدوسة.",
+   "ابدأ بمقاومة خفيفة وزدها بالتدريج.",
+   "خلي جسمك مرتاح وإيديك على المقابض."
+  ]
  },
  "Jump rope": {
   "id": "Rope_Jumping",
@@ -928,7 +1163,12 @@
    "Hold an end of the rope in each hand. Position the rope behind you on the ground. Raise your arms up and turn the rope over your head bringing it down in front of you. When it reaches the ground, jump over it. Find a good turning pace that can be maintained. Different speeds and techniques can be used to introduce variation.",
    "Rope jumping is exciting, challenges your coordination, and requires a lot of energy. A 150 lb person will burn about 350 calories jumping rope for 30 minutes, compared to over 450 calories running."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "امسك الحبل وإيديك جنب جسمك.",
+   "انط نطة صغيرة على مقدمة رجلك وخلي الحبل يلف من الرسغ.",
+   "ابدأ ببطء وزد السرعة."
+  ]
  },
  "Neutral lat pulldown": {
   "id": "Close-Grip_Front_Lat_Pulldown",
@@ -951,7 +1191,12 @@
    "After a second in the contracted position, while squeezing your shoulder blades together, slowly raise the bar back to the starting position when your arms are fully extended and the lats are fully stretched. Inhale during this portion of the movement.",
    "6. Repeat this motion for the prescribed amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "امسك البار بقبضة ضيقة والكف لبعض.",
+   "اسحب البار لحد أعلى صدرك والكوع ينزل على الجنب.",
+   "رجّع بالراحة."
+  ]
  },
  "Wide grip T-bar row": {
   "id": "T-Bar_Row_with_Handle",
@@ -972,7 +1217,12 @@
    "Pull the weight to your upper abdomen by retracting the shoulder blades and flexing the elbows. Do not jerk the weight or cheat during the movement.",
    "After a brief pause, return to the starting position."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف على الجهاز وامسك المقبض وميّل جسمك لقدام.",
+   "اسحب الوزن ناحية صدرك وضم كتافك.",
+   "نزّل بالراحة."
+  ]
  },
  "High to low cable row": {
   "id": "Kneeling_High_Pulley_Row",
@@ -991,7 +1241,12 @@
    "Initiate the movement by flexing the elbows and fully retracting your shoulders, pulling the rope toward your upper chest with your elbows out.",
    "After pausing briefly, slowly return to the starting position."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اركع أو اقعد والكابل مرفوع فوق، وامسك المقبض.",
+   "اسحب المقبض ناحية صدرك والكوع ينزل لتحت.",
+   "رجّع بالراحة."
+  ]
  },
  "Wide grip seated row": {
   "id": "Seated_Cable_Rows",
@@ -1013,7 +1268,12 @@
    "Keeping the torso stationary, pull the handles back towards your torso while keeping the arms close to it until you touch the abdominals. Breathe out as you perform that movement. At that point you should be squeezing your back muscles hard. Hold that contraction for a second and slowly go back to the original position while breathing in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اقعد وامسك المقبض قبضة واسعة وإيديك مستقيمة.",
+   "اسحب ناحية صدرك وضم كتافك لورا.",
+   "رجّع بالراحة."
+  ]
  },
  "Unilateral seated row": {
   "id": "Seated_One-arm_Cable_Pulley_Rows",
@@ -1036,7 +1296,12 @@
    "Hold that contraction for a second and slowly go back to the original position while breathing in. Tip: Remember to rotate the wrist as you go back to the starting position so that the palms are facing down again.",
    "Repeat for the recommended amount of repetitions and then perform the same movement with the right hand."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اقعد وامسك المقبض بإيد واحدة.",
+   "اسحب ناحية وسطك من غير ما جسمك يلف.",
+   "رجّع بالراحة وكرر بالإيد التانية."
+  ]
  },
  "Machine chest fly": {
   "id": "Butterfly",
@@ -1054,7 +1319,12 @@
    "Return back to the starting position slowly as you inhale until your chest muscles are fully stretched.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اقعد على الجهاز وضهرك لازق في المسند.",
+   "قرّب إيديك لبعض قدام صدرك.",
+   "رجّعهم بالراحة لحد ما تحس بشد."
+  ]
  },
  "Incline chest press machine": {
   "id": "Leverage_Incline_Chest_Press",
@@ -1073,7 +1343,12 @@
    "Press the handles forward by extending through the elbow.",
    "After a brief pause at the top, return the weight just above the start position, keeping tension on the muscles by not returning the weight to the stops until the set is complete."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اقعد والمسند مايل والمقابض في مستوى أعلى صدرك.",
+   "دفع المقابض لقدام ولفوق.",
+   "رجّع بالراحة."
+  ]
  },
  "Cable lateral raise": {
   "id": "Bent_Over_Low-Pulley_Side_Lateral",
@@ -1095,7 +1370,12 @@
    "Slowly lower the weight back to the starting position as you breathe in.",
    "Repeat for the recommended amount of repetitions and repeat the movement with the other arm."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف والكابل جاي من تحت، وامسك المقبض بالإيد البعيدة.",
+   "ارفع إيدك على الجنب لحد مستوى كتفك والكوع مرفوع بسيط.",
+   "نزّل بالراحة وكرر بالإيد التانية."
+  ]
  },
  "Dumbbell upright row": {
   "id": "Standing_Dumbbell_Upright_Row",
@@ -1115,7 +1395,12 @@
    "Lower the dumbbells back down slowly to the starting position. Inhale as you perform this portion of the movement.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف وامسك دامبل في كل إيد قدام فخدك.",
+   "ارفع الدامبل لفوق قريب من جسمك والكوع فوق.",
+   "نزّل بالراحة."
+  ]
  },
  "Cable overhead tricep extension": {
   "id": "Cable_Rope_Overhead_Triceps_Extension",
@@ -1133,7 +1418,12 @@
    "Return to the starting position by flexing your triceps as you breathe out.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "امسك الحبل ورا راسك والكوع مرفوع لفوق.",
+   "مد إيديك لفوق لحد ما تستقيم.",
+   "رجّع بالراحة."
+  ]
  },
  "Rope triceps pushdown": {
   "id": "Triceps_Pushdown_-_Rope_Attachment",
@@ -1151,7 +1441,12 @@
    "After holding for a second, at the contracted position, bring the rope slowly up to the starting point. Breathe in as you perform this step.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "امسك الحبل والكوع لازق في جنبك.",
+   "دفع لتحت وافتح أطراف الحبل في الآخر.",
+   "رجّع بالراحة."
+  ]
  },
  "Incline cable bicep curl": {
   "id": "Standing_Biceps_Cable_Curl",
@@ -1168,7 +1463,12 @@
    "Slowly begin to bring the curl bar back to starting position as your breathe in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف قدام الكابل السفلي وامسك البار بقبضة تحت.",
+   "اطلع بثني الكوع والكوع ثابت.",
+   "نزّل بالراحة."
+  ]
  },
  "Incline dumbbell bicep curl": {
   "id": "Incline_Dumbbell_Curl",
@@ -1185,7 +1485,12 @@
    "Slowly begin to bring the dumbbells back to starting position as your breathe in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اقعد على بنش مايل وخلّي إيديك متعلقة لتحت.",
+   "اطلع الدامبل بثني الكوع من غير ما الكوع يتقدم.",
+   "نزّل بالراحة."
+  ]
  },
  "Cable preacher curl": {
   "id": "Cable_Preacher_Curl",
@@ -1207,7 +1512,12 @@
    "Now slowly lower the weight to the starting position.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اقعد على كرسي البريلر والكابل جاي من تحت.",
+   "اطلع بثني الكوع لحد ما يبقى قريب من كتفك.",
+   "نزّل بالراحة."
+  ]
  },
  "Standing leg curl": {
   "id": "Standing_Leg_Curl",
@@ -1225,7 +1535,12 @@
    "As you inhale, bring the legs back to the initial position. Repeat for the recommended amount of repetitions.",
    "Perform the same exercise now for the left leg."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف على الجهاز وثبّت رجلك تحت الوسادة.",
+   "اطلع كعبك ناحية أردافك.",
+   "نزّل بالراحة."
+  ]
  },
  "Seated leg curl": {
   "id": "Seated_Leg_Curl",
@@ -1243,7 +1558,12 @@
    "Slowly return to the starting position as you breathe in.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اقعد على الجهاز وحط رجلك فوق الوسادة السفلية.",
+   "نزّل الوسادة بثني الركبة لتحت.",
+   "رجّع بالراحة."
+  ]
  },
  "Hip adduction": {
   "id": "Thigh_Adductor",
@@ -1263,7 +1583,12 @@
    "Feel the contraction for a second and begin to move your legs back to the starting position while breathing in. Note: Remember to keep your upper body stationary and avoid fast jerking motions in order to prevent any injuries from occurring.",
    "Repeat for the recommended amount of repetitions."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اقعد على الجهاز ورجلك على الوسادات الجانبية.",
+   "ضم رجلك لبعض بالراحة.",
+   "افتحهم بالراحة وكرر."
+  ]
  },
  "Dead bug": {
   "id": "Dead_Bug",
@@ -1283,7 +1608,12 @@
    "Stay tight and return the working leg to the starting position.",
    "Repeat on the opposite side, alternating until the set is complete."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "نام على ضهرك وإيديك لفوق ورجلك مرفوعة بزاوية 90.",
+   "نزّل إيد واحدة ورا راسك والرجل المعاكسة على طول، مع ضغط بطنك في الأرض.",
+   "ارجع وكرر بالناحية التانية."
+  ]
  },
  "Arm circles": {
   "id": "Arm_Circles",
@@ -1301,7 +1631,12 @@
    "Slowly start to make circles of about 1 foot in diameter with each outstretched arm. Breathe normally as you perform the movement.",
    "Continue the circular motion of the outstretched arms for about ten seconds. Then reverse the movement, going the opposite direction."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "قف وإيديك مفرودة على الجنب.",
+   "لف إيديك دوائر صغيرة وبعدين كبّرها بالتدريج.",
+   "اعمل الناحية التانية."
+  ]
  },
  "Cat-cow stretch": {
   "id": "Cat_Stretch",
@@ -1320,7 +1655,12 @@
    "Pull your belly in and round your spine, lower back, shoulders, and neck, letting your head drop.",
    "Hold for 15 seconds."
   ],
-  "images": 2
+  "images": 2,
+  "instructions_ar": [
+   "اتمرجح على إيديك وركبك وضهرك مستقيم.",
+   "اطلع صدرك وحط بطنك لتحت مع شد راسك لفوق.",
+   "دَوّر ضهرك لفوق مع ضم بطنك وكرر بالراحة."
+  ]
  },
  "Incline push-up (chair)": {
   "id": "Incline_Push-Up",
@@ -1341,7 +1681,7 @@
    "Push back up without letting your hips drop."
   ],
   "instructions_ar": [
-   "حط إيديك على كرسي ثابت، أعرض من كتفك شوية.",
+   "حط إيديك على كرسي ثابت أو حرف الكنبة، أعرض من كتفك شوية.",
    "خُط برجلك لورا لحد ما جسمك يبقى خط مستقيم من راسك لعقبك.",
    "نزّل صدرك ناحية الكرسي بثني الكوع.",
    "اطلع تاني من غير ما وسطك ينزل."
