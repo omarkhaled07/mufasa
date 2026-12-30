@@ -85,10 +85,14 @@ class VisionService {
     required String apiKey,
     List<String>? models,
     http.Client? client,
+    http.Client? ipv4ClientOverride,
+    http.Client? plainClientOverride,
   }) : apiKey = normalizeKey(apiKey),
        models = models ?? defaultModels,
        _ownsClient = client == null,
-       _client = client ?? http.Client();
+       _ipv4 = ipv4ClientOverride,
+       _plain = plainClientOverride,
+       _client = client ?? plainClientOverride ?? http.Client();
 
   /// The client the next request goes through. Swapped for an IPv4-only one
   /// when a socket is aborted: dart:io connects to the addresses DNS returns
@@ -99,6 +103,14 @@ class VisionService {
   http.Client _client;
   final bool _ownsClient;
   bool _usingIpv4 = false;
+  http.Client? _ipv4;
+  final http.Client? _plain;
+
+  /// The IPv4-only client, made once.
+  http.Client get _ipv4Client => _ipv4 ??= ipv4Client();
+
+  /// The plain client, for a network where IPv4 is the broken side.
+  http.Client get _plainClient => _plain ?? http.Client();
 
   bool get usingIpv4 => _usingIpv4;
 
@@ -193,8 +205,16 @@ Use typical Egyptian/Arabic portion sizes when the dish is local.
   Future<T> _runChain<T>(
     Future<T> Function(String version, String model) attempt, {
     Duration? deadlineAfter,
+    bool preferIpv4 = false,
   }) async {
     final deadline = DateTime.now().add(deadlineAfter ?? chainDeadline);
+    // A text lookup starts on the IPv4-only path: on a network with a broken
+    // IPv6 the plain stack dies first, and that dead attempt was the wait the
+    // user saw. The plain stack stays as the fallback the other way round.
+    if (preferIpv4 && _ownsClient && !_usingIpv4) {
+      _client = _ipv4Client;
+      _usingIpv4 = true;
+    }
     ScanException? last;
     for (final version in apiVersions) {
       for (final model in models) {
@@ -215,10 +235,17 @@ Use typical Egyptian/Arabic portion sizes when the dish is local.
                 e.kind == ScanErrorKind.network ||
                 e.kind == ScanErrorKind.timeout;
             if (retryable && tries + 1 < attemptsPerModel) {
-              // The first retry after a dead socket goes over IPv4 only.
-              if (_ownsClient && !_usingIpv4) {
-                _client = ipv4Client();
-                _usingIpv4 = true;
+              // The retry after a dead socket switches address family: IPv4
+              // only when the plain stack died, the plain stack when the
+              // IPv4 one did.
+              if (_ownsClient) {
+                if (_usingIpv4) {
+                  _client = _plainClient;
+                  _usingIpv4 = false;
+                } else {
+                  _client = _ipv4Client;
+                  _usingIpv4 = true;
+                }
               }
               continue;
             }
@@ -295,7 +322,10 @@ Food name: ${jsonEncode(foodName)}
     if (apiKey.isEmpty) {
       throw ScanException(ScanErrorKind.noKey);
     }
-    return _runChain(deadlineAfter: textDeadline, (version, model) async {
+    return _runChain(deadlineAfter: textDeadline, preferIpv4: true, (
+      version,
+      model,
+    ) async {
       final text = await _generate(version, model, [
         {'text': _unitPrompt(foodName, unit)},
       ]);

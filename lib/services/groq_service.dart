@@ -15,21 +15,36 @@ import 'vision_service.dart';
 /// its own key, which the user pastes in Settings like the Gemini one. No key
 /// is built into the app.
 class GroqService {
-  GroqService({required String apiKey, String? model, http.Client? client})
-    : apiKey = VisionService.normalizeKey(apiKey),
-      model = model ?? defaultModel,
-      _client = client ?? http.Client();
+  GroqService({
+    required String apiKey,
+    String? model,
+    List<String>? models,
+    http.Client? client,
+  }) : apiKey = VisionService.normalizeKey(apiKey),
+       models = models ?? (model == null ? defaultModels : <String>[model]),
+       _client = client ?? VisionService.ipv4Client();
 
   final String apiKey;
-  final String model;
+
+  /// Tried in order. Groq retires and re-tiers model ids often (the old
+  /// llama-3.3-70b-versatile moved to Enterprise), so the first id that
+  /// answers wins instead of the whole lookup dying on a dead name.
+  final List<String> models;
+
+  String get model => models.first;
   final http.Client _client;
 
-  static const String defaultModel = 'llama-3.3-70b-versatile';
+  static const List<String> defaultModels = [
+    'openai/gpt-oss-20b',
+    'openai/gpt-oss-120b',
+    'qwen/qwen3.8-27b',
+    'llama-3.1-8b-instant',
+  ];
   static const String endpoint =
       'https://api.groq.com/openai/v1/chat/completions';
 
   /// Text lookups are tiny; a dead one should fail fast enough to fall back.
-  static const Duration timeout = Duration(seconds: 12);
+  static const Duration timeout = Duration(seconds: 10);
 
   static String promptFor(String foodName, FoodUnit unit) {
     final measure = unit.isMeasure;
@@ -53,7 +68,27 @@ Food name: ${jsonEncode(foodName)}
 
   Future<MealEstimate> estimateFood(String foodName, FoodUnit unit) async {
     if (apiKey.isEmpty) throw ScanException(ScanErrorKind.noKey);
+    ScanException? last;
+    for (final m in models) {
+      try {
+        return await _ask(m, foodName, unit);
+      } on ScanException catch (e) {
+        last = e;
+        if (e.kind == ScanErrorKind.modelNotFound ||
+            e.kind == ScanErrorKind.badRequest) {
+          continue;
+        }
+        rethrow;
+      }
+    }
+    throw last ?? ScanException(ScanErrorKind.unknown);
+  }
 
+  Future<MealEstimate> _ask(
+    String model,
+    String foodName,
+    FoodUnit unit,
+  ) async {
     final http.Response response;
     try {
       response = await _client
@@ -108,13 +143,19 @@ Food name: ${jsonEncode(foodName)}
       );
     }
     if (response.statusCode != 200) {
+      final body = response.body;
+      final gone =
+          response.statusCode == 404 ||
+          body.contains('model_not_found') ||
+          body.contains('does not exist') ||
+          body.contains('decommissioned');
       throw ScanException(
         response.statusCode >= 500
             ? ScanErrorKind.server
-            : ScanErrorKind.badRequest,
+            : (gone ? ScanErrorKind.modelNotFound : ScanErrorKind.badRequest),
         statusCode: response.statusCode,
         model: model,
-        rawBody: response.body,
+        rawBody: body,
       );
     }
 

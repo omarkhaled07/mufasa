@@ -66,6 +66,7 @@ class _MealFormScreenState extends State<MealFormScreen> {
   bool _addToMy = false;
   String? _error;
   String? _errorDetails;
+  String? _providerNote;
 
   bool get _lookupMode => widget.estimate == null;
 
@@ -216,6 +217,7 @@ class _MealFormScreenState extends State<MealFormScreen> {
       final result = await _svc.lookup(name, _unit);
       if (!mounted) return;
       setState(() {
+        _providerNote = result.note;
         _per = result.food;
         _fromCache = result.fromCache;
         _edited = false;
@@ -390,6 +392,15 @@ class _MealFormScreenState extends State<MealFormScreen> {
               ),
             ),
           ],
+        ),
+      );
+    }
+    if (_providerNote != null) {
+      return Text(
+        _providerNote!,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: scheme.onSurfaceVariant,
+          fontSize: 11,
         ),
       );
     }

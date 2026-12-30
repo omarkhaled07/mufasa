@@ -6,12 +6,23 @@ import 'vision_service.dart';
 
 /// Result of looking a food up and where it came from.
 class FoodLookupResult {
-  const FoodLookupResult(this.food, {required this.fromCache});
+  const FoodLookupResult(
+    this.food, {
+    required this.fromCache,
+    this.provider = 'gemini',
+    this.note,
+  });
 
   final FoodPer food;
 
   /// True when it came from the phone (instant, works offline).
   final bool fromCache;
+
+  /// Which provider answered: 'groq', 'gemini' or 'cache'.
+  final String provider;
+
+  /// Why the first provider did not answer, when a second one did.
+  final String? note;
 }
 
 /// Name + unit to nutrition: phone cache first, then the Gemini model chain.
@@ -72,19 +83,37 @@ class FoodLookupService {
           : null,
     );
     await cache.put(food);
-    return FoodLookupResult(food, fromCache: false);
+    return FoodLookupResult(
+      food,
+      fromCache: false,
+      provider: _provider,
+      note: _note,
+    );
   }
 
   /// The second provider first when it has a key: a Gemini-side abort or a
   /// slow model then costs one fast failure instead of the whole lookup.
+  /// The provider that answered the last lookup, and the note explaining why a
+  /// provider was skipped.
+  String _provider = 'gemini';
+  String? _note;
+
   Future<MealEstimate> _estimate(String name, FoodUnit unit) async {
     final groq =
         _groq ??
         (groqApiKey.trim().isEmpty ? null : GroqService(apiKey: groqApiKey));
+    _provider = 'gemini';
+    _note = null;
     if (groq != null) {
       try {
-        return await groq.estimateFood(name, unit);
+        final e = await groq.estimateFood(name, unit);
+        _provider = 'groq';
+        return e;
       } on ScanException catch (e) {
+        _note =
+            'Groq: ${e.kind.name}'
+            '${e.statusCode == null ? '' : ' (HTTP ${e.statusCode})'}'
+            '${e.model == null ? '' : ' · ${e.model}'}';
         final fallThrough =
             e.kind == ScanErrorKind.network ||
             e.kind == ScanErrorKind.timeout ||

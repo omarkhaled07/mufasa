@@ -120,6 +120,28 @@ void main() {
     expect(svc.groqApiKey, '');
   });
 
+  test('a retired Groq model id does not kill the lookup', () async {
+    final tried = <String>[];
+    final groq = GroqService(
+      apiKey: 'g',
+      client: MockClient((req) async {
+        final body = jsonDecode(req.body) as Map<String, dynamic>;
+        tried.add(body['model'] as String);
+        if (body['model'] == 'openai/gpt-oss-20b') {
+          return http.Response(
+            '{"error":{"message":"The model does not exist or you do not have access to it"}}',
+            404,
+          );
+        }
+        return _groqOk();
+      }),
+    );
+    final e = await groq.estimateFood('koshari', FoodUnit.gram);
+    expect(e.calories, 180);
+    expect(tried.first, 'openai/gpt-oss-20b');
+    expect(tried.length, 2, reason: 'it must move to the next model id');
+  });
+
   test('the Groq prompt asks for the same JSON shape as Gemini', () {
     final p = GroqService.promptFor('كشري', FoodUnit.gram);
     expect(p, contains('"grams_per_unit": 1'));
