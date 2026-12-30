@@ -30,7 +30,7 @@ class FoodLookupService {
 
   /// Whether Google is reachable at all, asked separately from the lookup so
   /// a failed fill can say which part broke.
-  Future<NetworkVerdict> reachability() =>
+  Future<ReachabilityResult> reachability() =>
       VisionService(apiKey: apiKey, models: models).reachability();
 
   /// Unit to start with for [name]: the one used last time, else a guess

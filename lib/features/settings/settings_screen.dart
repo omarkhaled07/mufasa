@@ -31,8 +31,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final s = context.read<SettingsState>().settings;
     _key = TextEditingController(text: s.geminiApiKey);
     _cal = TextEditingController(text: s.calorieGoal.round().toString());
-    _restCal =
-        TextEditingController(text: s.restCalorieGoal.round().toString());
+    _restCal = TextEditingController(
+      text: s.restCalorieGoal.round().toString(),
+    );
     _pro = TextEditingController(text: s.proteinGoal.round().toString());
     _carb = TextEditingController(text: s.carbsGoal.round().toString());
     _fat = TextEditingController(text: s.fatGoal.round().toString());
@@ -51,15 +52,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final state = context.read<SettingsState>();
     final messenger = ScaffoldMessenger.of(context);
     final adaptive = state.settings.adaptiveEnabled;
-    await state.save(state.settings.copyWith(
-      geminiApiKey: VisionService.normalizeKey(_key.text),
-      calorieGoal: adaptive ? null : parseNum(_cal.text),
-      restCalorieGoal: adaptive ? null : parseNum(_restCal.text),
-      proteinGoal: parseNum(_pro.text),
-      carbsGoal: parseNum(_carb.text),
-      fatGoal: parseNum(_fat.text),
-      visionModels: _models.text.trim(),
-    ));
+    await state.save(
+      state.settings.copyWith(
+        geminiApiKey: VisionService.normalizeKey(_key.text),
+        calorieGoal: adaptive ? null : parseNum(_cal.text),
+        restCalorieGoal: adaptive ? null : parseNum(_restCal.text),
+        proteinGoal: parseNum(_pro.text),
+        carbsGoal: parseNum(_carb.text),
+        fatGoal: parseNum(_fat.text),
+        visionModels: _models.text.trim(),
+      ),
+    );
     messenger.showSnackBar(SnackBar(content: Text(S.saved)));
   }
 
@@ -102,16 +105,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _num(TextEditingController c, String label) => TextField(
-        controller: c,
-        keyboardType: TextInputType.number,
-        decoration: InputDecoration(labelText: label),
-      );
+    controller: c,
+    keyboardType: TextInputType.number,
+    decoration: InputDecoration(labelText: label),
+  );
 
-  Widget _two(Widget a, Widget b) => Row(children: [
-        Expanded(child: a),
-        const SizedBox(width: Gap.m),
-        Expanded(child: b),
-      ]);
+  Widget _two(Widget a, Widget b) => Row(
+    children: [
+      Expanded(child: a),
+      const SizedBox(width: Gap.m),
+      Expanded(child: b),
+    ],
+  );
 
   /// One tiny live call, so a failing key names the real reason instead of
   /// leaving the user to guess.
@@ -125,13 +130,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
         apiKey: _key.text,
         models: VisionService.parseModels(_models.text),
       );
+      // Reachability first: it separates "this phone cannot reach Google" from
+      // "the model call itself failed", and it needs no valid key.
+      final reach = await svc.reachability();
+      if (reach.verdict != NetworkVerdict.ok) {
+        final what = reach.verdict == NetworkVerdict.offline
+            ? S.errOffline
+            : S.errApiBlocked;
+        if (mounted) {
+          setState(() => _keyResult = '$what: ${reach.cause ?? ''}');
+        }
+        return;
+      }
       await svc.weeklyCoachNote(
         prompt: 'Reply with the single word: OK',
         summary: '',
       );
       if (mounted) setState(() => _keyResult = S.testKeyOk);
     } on ScanException catch (e) {
-      if (mounted) setState(() => _keyResult = '${_errTitle(e.kind)}: ${e.details}');
+      if (mounted)
+        setState(() => _keyResult = '${_errTitle(e.kind)}: ${e.details}');
     } catch (e) {
       if (mounted) setState(() => _keyResult = '$e');
     } finally {
@@ -140,18 +158,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   static String _errTitle(ScanErrorKind kind) => switch (kind) {
-        ScanErrorKind.noKey => S.errNoKey,
-        ScanErrorKind.invalidKey => S.errInvalidKey,
-        ScanErrorKind.network => S.errNetwork,
-        ScanErrorKind.timeout => S.errTimeout,
-        ScanErrorKind.quota => S.errQuota,
-        ScanErrorKind.modelNotFound => S.errModel,
-        ScanErrorKind.emptyResponse => S.errEmpty,
-        ScanErrorKind.server => S.errServer,
-        ScanErrorKind.badRequest => S.errBadRequest,
-        ScanErrorKind.blocked => S.errBlocked,
-        ScanErrorKind.unknown => S.errUnknown,
-      };
+    ScanErrorKind.noKey => S.errNoKey,
+    ScanErrorKind.invalidKey => S.errInvalidKey,
+    ScanErrorKind.network => S.errNetwork,
+    ScanErrorKind.timeout => S.errTimeout,
+    ScanErrorKind.quota => S.errQuota,
+    ScanErrorKind.modelNotFound => S.errModel,
+    ScanErrorKind.emptyResponse => S.errEmpty,
+    ScanErrorKind.server => S.errServer,
+    ScanErrorKind.badRequest => S.errBadRequest,
+    ScanErrorKind.blocked => S.errBlocked,
+    ScanErrorKind.unknown => S.errUnknown,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -182,29 +200,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(S.t('adaptiveToggle'),
-                            style: theme.textTheme.titleSmall),
-                        const SizedBox(height: Gap.xs),
-                        Text(S.t('adaptiveToggleHint'),
-                            style: theme.textTheme.bodySmall),
-                      ],
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            S.t('adaptiveToggle'),
+                            style: theme.textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: Gap.xs),
+                          Text(
+                            S.t('adaptiveToggleHint'),
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: Gap.m),
-                  Switch(
-                    value: settings.settings.adaptiveEnabled,
-                    onChanged: (on) => _setAdaptive(settings, on),
-                  ),
-                ]),
+                    const SizedBox(width: Gap.m),
+                    Switch(
+                      value: settings.settings.adaptiveEnabled,
+                      onChanged: (on) => _setAdaptive(settings, on),
+                    ),
+                  ],
+                ),
                 if (settings.settings.adaptiveEnabled) ...[
                   const SizedBox(height: Gap.l),
-                  Text(S.t('adaptiveGoalMode'),
-                      style: theme.textTheme.bodySmall),
+                  Text(
+                    S.t('adaptiveGoalMode'),
+                    style: theme.textTheme.bodySmall,
+                  ),
                   const SizedBox(height: Gap.s),
                   SizedBox(
                     width: double.infinity,
@@ -212,12 +238,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       showSelectedIcon: false,
                       segments: [
                         ButtonSegment(
-                            value: 'lose', label: Text(S.t('adaptiveLose'))),
+                          value: 'lose',
+                          label: Text(S.t('adaptiveLose')),
+                        ),
                         ButtonSegment(
-                            value: 'maintain',
-                            label: Text(S.t('adaptiveKeep'))),
+                          value: 'maintain',
+                          label: Text(S.t('adaptiveKeep')),
+                        ),
                         ButtonSegment(
-                            value: 'gain', label: Text(S.t('adaptiveGain'))),
+                          value: 'gain',
+                          label: Text(S.t('adaptiveGain')),
+                        ),
                       ],
                       selected: {settings.settings.goalMode},
                       onSelectionChanged: (value) =>
@@ -234,14 +265,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         showSelectedIcon: false,
                         segments: [
                           ButtonSegment(
-                              value: 'gentle',
-                              label: Text(S.t('adaptivePaceGentle'))),
+                            value: 'gentle',
+                            label: Text(S.t('adaptivePaceGentle')),
+                          ),
                           ButtonSegment(
-                              value: 'steady',
-                              label: Text(S.t('adaptivePaceSteady'))),
+                            value: 'steady',
+                            label: Text(S.t('adaptivePaceSteady')),
+                          ),
                           ButtonSegment(
-                              value: 'fast',
-                              label: Text(S.t('adaptivePaceFast'))),
+                            value: 'fast',
+                            label: Text(S.t('adaptivePaceFast')),
+                          ),
                         ],
                         selected: {settings.settings.goalPace},
                         onSelectionChanged: (value) =>
@@ -250,22 +284,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     const SizedBox(height: Gap.xs),
                     Text(
-                      S.t('adaptivePaceKg').replaceAll(
-                          '{x}', '${settings.settings.paceKgPerWeek}'),
+                      S
+                          .t('adaptivePaceKg')
+                          .replaceAll(
+                            '{x}',
+                            '${settings.settings.paceKgPerWeek}',
+                          ),
                       style: theme.textTheme.labelSmall,
                     ),
                   ],
                   const SizedBox(height: Gap.l),
-                  Row(children: [
-                    Expanded(
-                        child: Text(S.t('adaptiveComputedGoals'),
-                            style: theme.textTheme.bodyMedium)),
-                    NumText(
-                      '${fmtInt(settings.settings.calorieGoal)} / '
-                      '${fmtInt(settings.settings.restCalorieGoal)} ${S.kcal}',
-                      style: theme.textTheme.titleSmall,
-                    ),
-                  ]),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          S.t('adaptiveComputedGoals'),
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ),
+                      NumText(
+                        '${fmtInt(settings.settings.calorieGoal)} / '
+                        '${fmtInt(settings.settings.restCalorieGoal)} ${S.kcal}',
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: Gap.xs),
                   Text(
                     context.watch<AdaptiveState>().result?.ready == true
@@ -283,43 +326,58 @@ class _SettingsScreenState extends State<SettingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (settings.settings.adaptiveEnabled)
-                  Row(children: [
-                    Expanded(
+                  Row(
+                    children: [
+                      Expanded(
                         child: _readOnly(
-                            S.calorieGoal,
-                            '${fmtInt(settings.settings.calorieGoal)} '
-                            '${S.kcal}')),
-                    const SizedBox(width: Gap.m),
-                    Expanded(
+                          S.calorieGoal,
+                          '${fmtInt(settings.settings.calorieGoal)} '
+                          '${S.kcal}',
+                        ),
+                      ),
+                      const SizedBox(width: Gap.m),
+                      Expanded(
                         child: _readOnly(
-                            S.t('restDayGoal'),
-                            '${fmtInt(settings.settings.restCalorieGoal)} '
-                            '${S.kcal}')),
-                  ])
+                          S.t('restDayGoal'),
+                          '${fmtInt(settings.settings.restCalorieGoal)} '
+                          '${S.kcal}',
+                        ),
+                      ),
+                    ],
+                  )
                 else
-                  _two(_num(_cal, S.calorieGoal),
-                      _num(_restCal, S.t('restDayGoal'))),
+                  _two(
+                    _num(_cal, S.calorieGoal),
+                    _num(_restCal, S.t('restDayGoal')),
+                  ),
                 const SizedBox(height: Gap.s),
                 Text(S.t('trainingGoalNote'), style: theme.textTheme.bodySmall),
                 const SizedBox(height: Gap.l),
-                Text(S.t('trainingDaysLabel'),
-                    style: theme.textTheme.titleSmall),
+                Text(
+                  S.t('trainingDaysLabel'),
+                  style: theme.textTheme.titleSmall,
+                ),
                 const SizedBox(height: Gap.s),
-                Wrap(spacing: Gap.s, runSpacing: Gap.s, children: [
-                  for (final d in const [6, 7, 1, 2, 3, 4, 5])
-                    FilterChip(
-                      showCheckmark: false,
-                      label: Text(S.t('wd$d')),
-                      selected: settings.settings.trainingDays.contains(d),
-                      onSelected: (on) {
-                        final next = {...settings.settings.trainingDays};
-                        on ? next.add(d) : next.remove(d);
-                        if (next.isEmpty) return;
-                        settings.save(
-                            settings.settings.copyWith(trainingDays: next));
-                      },
-                    ),
-                ]),
+                Wrap(
+                  spacing: Gap.s,
+                  runSpacing: Gap.s,
+                  children: [
+                    for (final d in const [6, 7, 1, 2, 3, 4, 5])
+                      FilterChip(
+                        showCheckmark: false,
+                        label: Text(S.t('wd$d')),
+                        selected: settings.settings.trainingDays.contains(d),
+                        onSelected: (on) {
+                          final next = {...settings.settings.trainingDays};
+                          on ? next.add(d) : next.remove(d);
+                          if (next.isEmpty) return;
+                          settings.save(
+                            settings.settings.copyWith(trainingDays: next),
+                          );
+                        },
+                      ),
+                  ],
+                ),
                 const SizedBox(height: Gap.l),
                 _two(_num(_pro, S.proteinGoal), _num(_carb, S.carbsGoal)),
                 const SizedBox(height: Gap.m),
@@ -343,8 +401,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: Gap.s),
                   Text(
                     S.errKeyCharsBody,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: theme.colorScheme.error),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
                   ),
                 ],
                 const SizedBox(height: Gap.s),

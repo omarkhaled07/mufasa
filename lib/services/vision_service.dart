@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 
 import '../data/food_units.dart';
 import '../data/models.dart';
@@ -66,6 +67,14 @@ class ScanException implements Exception {
 /// Whether Google can be reached from this connection at all.
 enum NetworkVerdict { ok, offline, apiUnreachable }
 
+/// The verdict plus what actually went wrong when it is not [NetworkVerdict.ok].
+class ReachabilityResult {
+  const ReachabilityResult(this.verdict, {this.cause});
+
+  final NetworkVerdict verdict;
+  final String? cause;
+}
+
 /// Estimates a meal's macros from a photo with a Gemini vision model.
 ///
 /// The model list is tried in order: if Google retires or renames a model the
@@ -78,10 +87,36 @@ class VisionService {
     http.Client? client,
   }) : apiKey = normalizeKey(apiKey),
        models = models ?? defaultModels,
+       _ownsClient = client == null,
        _client = client ?? http.Client();
 
-  /// Injected in tests; the real app makes a client per service.
-  final http.Client _client;
+  /// The client the next request goes through. Swapped for an IPv4-only one
+  /// when a socket is aborted: dart:io connects to the addresses DNS returns
+  /// in order and gives up once an established connection dies, while a
+  /// browser falls back to the other address family. On a home network with a
+  /// half-broken IPv6 that is the difference between Chrome loading the page
+  /// and the app reporting a dead connection.
+  http.Client _client;
+  final bool _ownsClient;
+  bool _usingIpv4 = false;
+
+  bool get usingIpv4 => _usingIpv4;
+
+  /// A client that resolves IPv4 addresses only and connects straight to one.
+  static http.Client ipv4Client() {
+    final inner = HttpClient();
+    inner.connectionFactory = (uri, proxyHost, proxyPort) async {
+      final addresses = await InternetAddress.lookup(
+        uri.host,
+        type: InternetAddressType.IPv4,
+      );
+      if (addresses.isEmpty) {
+        throw const SocketException('no IPv4 address for this host');
+      }
+      return Socket.startConnect(addresses.first, uri.port);
+    };
+    return IOClient(inner);
+  }
 
   /// Google serves generateContent on both surfaces. A model that only exists
   /// on the beta one answers 404 on v1, and the chain simply moves on.
@@ -173,7 +208,14 @@ Use typical Egyptian/Arabic portion sizes when the dish is local.
             final retryable =
                 e.kind == ScanErrorKind.network ||
                 e.kind == ScanErrorKind.timeout;
-            if (retryable && tries + 1 < attemptsPerModel) continue;
+            if (retryable && tries + 1 < attemptsPerModel) {
+              // The first retry after a dead socket goes over IPv4 only.
+              if (_ownsClient && !_usingIpv4) {
+                _client = ipv4Client();
+                _usingIpv4 = true;
+              }
+              continue;
+            }
             if (retryable || e.kind == ScanErrorKind.modelNotFound) break;
             rethrow;
           }
@@ -186,27 +228,29 @@ Use typical Egyptian/Arabic portion sizes when the dish is local.
   /// Is Google reachable from this connection at all, and is it the AI host
   /// that is blocked rather than the whole internet? Two tiny requests, so a
   /// failed lookup can say which one it was.
-  Future<NetworkVerdict> reachability() async {
-    Future<bool> reachable(String url) async {
+  Future<ReachabilityResult> reachability() async {
+    Future<String?> probe(String url) async {
       try {
         final r = await _client
             .get(Uri.parse(url))
             .timeout(const Duration(seconds: 12));
-        return r.statusCode < 500;
-      } catch (_) {
-        return false;
+        return r.statusCode < 500 ? null : 'HTTP ${r.statusCode} from $url';
+      } catch (e) {
+        return '$e';
       }
     }
 
-    if (await reachable('https://www.gstatic.com/generate_204')) {
-      if (await reachable(
-        'https://generativelanguage.googleapis.com/v1beta/models',
-      )) {
-        return NetworkVerdict.ok;
-      }
-      return NetworkVerdict.apiUnreachable;
+    final plain = await probe('https://www.gstatic.com/generate_204');
+    if (plain != null) {
+      return ReachabilityResult(NetworkVerdict.offline, cause: plain);
     }
-    return NetworkVerdict.offline;
+    final api = await probe(
+      'https://generativelanguage.googleapis.com/v1beta/models',
+    );
+    if (api != null) {
+      return ReachabilityResult(NetworkVerdict.apiUnreachable, cause: api);
+    }
+    return const ReachabilityResult(NetworkVerdict.ok);
   }
 
   Future<MealEstimate> estimateMeal(Uint8List imageBytes) async {

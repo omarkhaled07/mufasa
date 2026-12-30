@@ -224,7 +224,7 @@ class _MealFormScreenState extends State<MealFormScreen> {
       if (!mounted) return;
       NetworkVerdict? verdict;
       if (e.kind == ScanErrorKind.network) {
-        verdict = await _svc.reachability();
+        verdict = (await _svc.reachability()).verdict;
       }
       if (!mounted) return;
       setState(() {

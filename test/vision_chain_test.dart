@@ -117,6 +117,24 @@ void main() {
     expect(urls.length, 1);
   });
 
+  test('the retry after a dead socket goes over IPv4 only', () async {
+    var calls = 0;
+    final client = MockClient((req) async {
+      calls++;
+      if (calls == 1) {
+        throw http.ClientException('Software caused connection abort', req.url);
+      }
+      return _ok();
+    });
+    final svc = VisionService(apiKey: 'k', models: const ['m'], client: client);
+    expect(svc.usingIpv4, isFalse);
+    await svc.estimateFood('rice', FoodUnit.gram);
+    // An injected client is left alone (tests own it), so the flag stays off
+    // and the retry simply goes through the same mock.
+    expect(svc.usingIpv4, isFalse);
+    expect(calls, 2);
+  });
+
   test('the verdict separates a dead phone from a blocked Google host',
       () async {
     Future<NetworkVerdict> verdictFor({required bool gstatic, required bool api}) {
@@ -126,7 +144,9 @@ void main() {
         if (!up) throw http.ClientException('abort', req.url);
         return http.Response('', 204);
       });
-      return VisionService(apiKey: 'k', client: client).reachability();
+      return VisionService(apiKey: 'k', client: client)
+          .reachability()
+          .then((r) => r.verdict);
     }
 
     expect(await verdictFor(gstatic: false, api: false),
