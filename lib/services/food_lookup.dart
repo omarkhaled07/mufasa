@@ -1,6 +1,7 @@
 import '../data/food_cache.dart';
 import '../data/food_units.dart';
 import '../data/models.dart';
+import 'groq_service.dart';
 import 'vision_service.dart';
 
 /// Result of looking a food up and where it came from.
@@ -19,11 +20,18 @@ class FoodLookupService {
   FoodLookupService({
     required this.apiKey,
     required this.models,
+    this.groqApiKey = '',
     FoodCache? cache,
-  }) : cache = cache ?? FoodCache();
+    GroqService? groq,
+  }) : cache = cache ?? FoodCache(),
+       _groq = groq;
 
   final String apiKey;
   final List<String> models;
+
+  /// Optional second provider, tried first when it has a key.
+  final String groqApiKey;
+  final GroqService? _groq;
   final FoodCache cache;
 
   Future<List<FoodPer>> savedFoods() => cache.saved();
@@ -49,10 +57,7 @@ class FoodLookupService {
       if (hit.id != null) await cache.touch(hit.id!);
       return FoodLookupResult(hit, fromCache: true);
     }
-    final MealEstimate e = await VisionService(
-      apiKey: apiKey,
-      models: models,
-    ).estimateFood(name, unit);
+    final MealEstimate e = await _estimate(name, unit);
     final gramsPerUnit = e.gramsPerUnit;
     final food = FoodPer(
       key: FoodCache.keyFor(name, unit),
@@ -68,6 +73,31 @@ class FoodLookupService {
     );
     await cache.put(food);
     return FoodLookupResult(food, fromCache: false);
+  }
+
+  /// The second provider first when it has a key: a Gemini-side abort or a
+  /// slow model then costs one fast failure instead of the whole lookup.
+  Future<MealEstimate> _estimate(String name, FoodUnit unit) async {
+    final groq =
+        _groq ??
+        (groqApiKey.trim().isEmpty ? null : GroqService(apiKey: groqApiKey));
+    if (groq != null) {
+      try {
+        return await groq.estimateFood(name, unit);
+      } on ScanException catch (e) {
+        final fallThrough =
+            e.kind == ScanErrorKind.network ||
+            e.kind == ScanErrorKind.timeout ||
+            e.kind == ScanErrorKind.server ||
+            e.kind == ScanErrorKind.quota ||
+            e.kind == ScanErrorKind.modelNotFound;
+        if (!fallThrough) rethrow;
+      }
+    }
+    return VisionService(
+      apiKey: apiKey,
+      models: models,
+    ).estimateFood(name, unit);
   }
 
   static double _clamp(double v, double max) =>

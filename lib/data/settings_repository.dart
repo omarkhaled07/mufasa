@@ -10,6 +10,9 @@ import 'shift.dart';
 /// User settings kept on the device only (shared_preferences).
 class AppSettings {
   final String geminiApiKey;
+
+  /// Optional second provider for text lookups (Groq, free tier).
+  final String groqApiKey;
   final double calorieGoal;
   final double proteinGoal;
   final double carbsGoal;
@@ -52,6 +55,7 @@ class AppSettings {
 
   const AppSettings({
     this.geminiApiKey = '',
+    this.groqApiKey = '',
     this.calorieGoal = 2200,
     this.proteinGoal = 150,
     this.carbsGoal = 220,
@@ -89,6 +93,7 @@ class AppSettings {
 
   AppSettings copyWith({
     String? geminiApiKey,
+    String? groqApiKey,
     double? calorieGoal,
     double? proteinGoal,
     double? carbsGoal,
@@ -124,10 +129,13 @@ class AppSettings {
   );
 
   bool get hasApiKey => geminiApiKey.trim().isNotEmpty;
+
+  bool get hasGroqKey => groqApiKey.trim().isNotEmpty;
 }
 
 class SettingsRepository {
   static const _kApiKey = 'gemini_api_key';
+  static const _kGroqKey = 'groq_api_key';
   static const _kCalories = 'goal_calories';
   static const _kProtein = 'goal_protein';
   static const _kCarbs = 'goal_carbs';
@@ -171,6 +179,7 @@ class SettingsRepository {
         .toSet();
     return AppSettings(
       geminiApiKey: stored.isNotEmpty ? stored : _envApiKey,
+      groqApiKey: prefs.getString(_kGroqKey) ?? '',
       calorieGoal:
           prefs.getDouble(_kCalories) ?? AppSettings.defaults.calorieGoal,
       proteinGoal:
@@ -200,6 +209,10 @@ class SettingsRepository {
     await prefs.setString(
       _kApiKey,
       VisionService.normalizeKey(settings.geminiApiKey),
+    );
+    await prefs.setString(
+      _kGroqKey,
+      VisionService.normalizeKey(settings.groqApiKey),
     );
     await prefs.setDouble(_kCalories, settings.calorieGoal);
     await prefs.setDouble(_kProtein, settings.proteinGoal);

@@ -130,6 +130,11 @@ class VisionService {
   /// Whole chain, so a hanging connection cannot keep the button spinning.
   static const Duration chainDeadline = Duration(seconds: 75);
 
+  /// A text lookup is a few hundred bytes each way; 15 s per attempt and 40 s
+  /// for the whole chain keeps the button from spinning.
+  static const Duration textTimeout = Duration(seconds: 15);
+  static const Duration textDeadline = Duration(seconds: 40);
+
   final String apiKey;
   final List<String> models;
 
@@ -186,9 +191,10 @@ Use typical Egyptian/Arabic portion sizes when the dish is local.
   /// before moving on. Errors that will not change (a rejected key, quota, a
   /// blocked answer) stop the chain at once.
   Future<T> _runChain<T>(
-    Future<T> Function(String version, String model) attempt,
-  ) async {
-    final deadline = DateTime.now().add(chainDeadline);
+    Future<T> Function(String version, String model) attempt, {
+    Duration? deadlineAfter,
+  }) async {
+    final deadline = DateTime.now().add(deadlineAfter ?? chainDeadline);
     ScanException? last;
     for (final version in apiVersions) {
       for (final model in models) {
@@ -289,7 +295,7 @@ Food name: ${jsonEncode(foodName)}
     if (apiKey.isEmpty) {
       throw ScanException(ScanErrorKind.noKey);
     }
-    return _runChain((version, model) async {
+    return _runChain(deadlineAfter: textDeadline, (version, model) async {
       final text = await _generate(version, model, [
         {'text': _unitPrompt(foodName, unit)},
       ]);
@@ -373,8 +379,9 @@ Food name: ${jsonEncode(foodName)}
   Future<String> _generate(
     String version,
     String model,
-    List<Map<String, Object?>> parts,
-  ) async {
+    List<Map<String, Object?>> parts, {
+    Duration? timeoutOverride,
+  }) async {
     final uri = Uri.parse(
       'https://generativelanguage.googleapis.com/$version/models/$model:generateContent',
     );
@@ -396,7 +403,7 @@ Food name: ${jsonEncode(foodName)}
             },
             body: body,
           )
-          .timeout(timeout);
+          .timeout(timeoutOverride ?? timeout);
     } on TimeoutException {
       throw ScanException(
         ScanErrorKind.timeout,
@@ -511,6 +518,8 @@ Food name: ${jsonEncode(foodName)}
   }
 
   /// Models sometimes wrap JSON in code fences even when asked not to.
+  static String stripFences(String raw) => _stripFences(raw);
+
   static String _stripFences(String raw) {
     var t = raw.trim();
     if (t.startsWith('```')) {

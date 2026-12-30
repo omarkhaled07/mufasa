@@ -116,6 +116,7 @@ class _MealFormScreenState extends State<MealFormScreen> {
           return FoodLookupService(
             apiKey: settings.geminiApiKey,
             models: VisionService.parseModels(settings.visionModels),
+            groqApiKey: settings.groqApiKey,
           );
         }();
   }

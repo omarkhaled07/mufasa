@@ -1,7 +1,7 @@
 name: sahha
 description: "Sahha - personal food macro tracker and gym workout logger. Local-only, no accounts."
 publish_to: 'none'
-version: 0.13.3+26
+version: 0.13.4+27
 
 environment:
   sdk: ^3.14.0

@@ -22,6 +22,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late final TextEditingController _carb;
   late final TextEditingController _fat;
   late final TextEditingController _models;
+  late final TextEditingController _groq;
   bool _keyBusy = false;
   String? _keyResult;
 
@@ -38,6 +39,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _carb = TextEditingController(text: s.carbsGoal.round().toString());
     _fat = TextEditingController(text: s.fatGoal.round().toString());
     _models = TextEditingController(text: s.visionModels);
+    _groq = TextEditingController(text: s.groqApiKey);
   }
 
   @override
@@ -55,6 +57,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await state.save(
       state.settings.copyWith(
         geminiApiKey: VisionService.normalizeKey(_key.text),
+        groqApiKey: VisionService.normalizeKey(_groq.text),
         calorieGoal: adaptive ? null : parseNum(_cal.text),
         restCalorieGoal: adaptive ? null : parseNum(_restCal.text),
         proteinGoal: parseNum(_pro.text),
@@ -439,6 +442,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   '${S.visionModelDefault}: ${VisionService.defaultModels.join(', ')}',
                   style: theme.textTheme.bodySmall,
                 ),
+                const SizedBox(height: Gap.l),
+                TextField(
+                  controller: _groq,
+                  obscureText: true,
+                  decoration: InputDecoration(labelText: S.groqApiKey),
+                ),
+                const SizedBox(height: Gap.s),
+                Text(S.groqApiKeyHint, style: theme.textTheme.bodySmall),
               ],
             ),
           ),
