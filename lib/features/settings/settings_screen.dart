@@ -22,6 +22,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late final TextEditingController _carb;
   late final TextEditingController _fat;
   late final TextEditingController _models;
+  bool _keyBusy = false;
+  String? _keyResult;
 
   @override
   void initState() {
@@ -50,7 +52,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final adaptive = state.settings.adaptiveEnabled;
     await state.save(state.settings.copyWith(
-      geminiApiKey: _key.text.trim(),
+      geminiApiKey: VisionService.normalizeKey(_key.text),
       calorieGoal: adaptive ? null : parseNum(_cal.text),
       restCalorieGoal: adaptive ? null : parseNum(_restCal.text),
       proteinGoal: parseNum(_pro.text),
@@ -110,6 +112,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const SizedBox(width: Gap.m),
         Expanded(child: b),
       ]);
+
+  /// One tiny live call, so a failing key names the real reason instead of
+  /// leaving the user to guess.
+  Future<void> _testKey() async {
+    setState(() {
+      _keyBusy = true;
+      _keyResult = null;
+    });
+    try {
+      final svc = VisionService(
+        apiKey: _key.text,
+        models: VisionService.parseModels(_models.text),
+      );
+      await svc.weeklyCoachNote(
+        prompt: 'Reply with the single word: OK',
+        summary: '',
+      );
+      if (mounted) setState(() => _keyResult = S.testKeyOk);
+    } on ScanException catch (e) {
+      if (mounted) setState(() => _keyResult = '${_errTitle(e.kind)}: ${e.details}');
+    } catch (e) {
+      if (mounted) setState(() => _keyResult = '$e');
+    } finally {
+      if (mounted) setState(() => _keyBusy = false);
+    }
+  }
+
+  static String _errTitle(ScanErrorKind kind) => switch (kind) {
+        ScanErrorKind.noKey => S.errNoKey,
+        ScanErrorKind.invalidKey => S.errInvalidKey,
+        ScanErrorKind.network => S.errNetwork,
+        ScanErrorKind.timeout => S.errTimeout,
+        ScanErrorKind.quota => S.errQuota,
+        ScanErrorKind.modelNotFound => S.errModel,
+        ScanErrorKind.emptyResponse => S.errEmpty,
+        ScanErrorKind.server => S.errServer,
+        ScanErrorKind.badRequest => S.errBadRequest,
+        ScanErrorKind.blocked => S.errBlocked,
+        ScanErrorKind.unknown => S.errUnknown,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -297,6 +339,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: Gap.s),
                 Text(S.geminiApiKeyHint, style: theme.textTheme.bodySmall),
+                if (VisionService.keyHadStrayCharacters(_key.text)) ...[
+                  const SizedBox(height: Gap.s),
+                  Text(
+                    S.errKeyCharsBody,
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: theme.colorScheme.error),
+                  ),
+                ],
+                const SizedBox(height: Gap.s),
+                Row(
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: _keyBusy ? null : _testKey,
+                      icon: const Icon(Icons.wifi_tethering, size: 18),
+                      label: Text(_keyBusy ? S.testKeyBusy : S.testKey),
+                    ),
+                  ],
+                ),
+                if (_keyResult != null) ...[
+                  const SizedBox(height: Gap.s),
+                  Text(
+                    _keyResult!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: _keyResult == S.testKeyOk
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.error,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: Gap.l),
                 TextField(
                   controller: _models,

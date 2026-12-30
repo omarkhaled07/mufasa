@@ -65,6 +65,7 @@ class _MealFormScreenState extends State<MealFormScreen> {
   bool _busy = false;
   bool _addToMy = false;
   String? _error;
+  String? _errorDetails;
 
   bool get _lookupMode => widget.estimate == null;
 
@@ -83,7 +84,11 @@ class _MealFormScreenState extends State<MealFormScreen> {
   void initState() {
     super.initState();
     final e = widget.estimate;
-    _name = TextEditingController(text: e?.name ?? '');
+    // A tapped food, a barcode or a scan carries its own name; the form used
+    // to ignore it and open with an empty name box.
+    _name = TextEditingController(
+      text: e?.name ?? widget.initialFood?.name ?? '',
+    );
     _qtyC = TextEditingController(text: widget.estimate != null ? '1' : '');
     _cal = TextEditingController(text: _fmt(e?.calories));
     _pro = TextEditingController(text: _fmt(e?.protein));
@@ -104,7 +109,8 @@ class _MealFormScreenState extends State<MealFormScreen> {
   }
 
   FoodLookupService get _svc {
-    return _service ??= widget.lookupService ??
+    return _service ??=
+        widget.lookupService ??
         () {
           final settings = context.read<SettingsState>().settings;
           return FoodLookupService(
@@ -146,7 +152,9 @@ class _MealFormScreenState extends State<MealFormScreen> {
   void _applyPortions(double qty) {
     final e = widget.estimate;
     if (e == null) return;
-    _cal.text = e.calories * qty == 0 ? '' : (e.calories * qty).round().toString();
+    _cal.text = e.calories * qty == 0
+        ? ''
+        : (e.calories * qty).round().toString();
     _pro.text = _fmt(e.protein * qty);
     _carb.text = _fmt(e.carbs * qty);
     _fat.text = _fmt(e.fat * qty);
@@ -201,6 +209,7 @@ class _MealFormScreenState extends State<MealFormScreen> {
     setState(() {
       _busy = true;
       _error = null;
+      _errorDetails = null;
     });
     try {
       final result = await _svc.lookup(name, _unit);
@@ -213,28 +222,22 @@ class _MealFormScreenState extends State<MealFormScreen> {
       });
     } on ScanException catch (e) {
       if (!mounted) return;
-      setState(() => _error = '${_errTitle(e.kind)}. ${S.lookupFailedManual}');
-    } catch (_) {
+      setState(() {
+        _error = lookupErrorText(e);
+        // Keep the technical line so a failed lookup names what actually
+        // broke instead of blaming the connection.
+        _errorDetails = e.details;
+      });
+    } catch (e) {
       if (!mounted) return;
-      setState(() => _error = S.lookupFailedManual);
+      setState(() {
+        _error = S.lookupFailedManual;
+        _errorDetails = '$e';
+      });
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
-
-  static String _errTitle(ScanErrorKind kind) => switch (kind) {
-        ScanErrorKind.noKey => S.errNoKey,
-        ScanErrorKind.invalidKey => S.errInvalidKey,
-        ScanErrorKind.network => S.errNetwork,
-        ScanErrorKind.timeout => S.errTimeout,
-        ScanErrorKind.quota => S.errQuota,
-        ScanErrorKind.modelNotFound => S.errModel,
-        ScanErrorKind.emptyResponse => S.errEmpty,
-        ScanErrorKind.server => S.errServer,
-        ScanErrorKind.badRequest => S.errBadRequest,
-        ScanErrorKind.blocked => S.errBlocked,
-        ScanErrorKind.unknown => S.errUnknown,
-      };
 
   void _useSaved(FoodPer food) {
     setState(() {
@@ -258,9 +261,13 @@ class _MealFormScreenState extends State<MealFormScreen> {
         content: Text(food.name),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(d, false), child: Text(S.cancel)),
+            onPressed: () => Navigator.pop(d, false),
+            child: Text(S.cancel),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(d, true), child: Text(S.delete)),
+            onPressed: () => Navigator.pop(d, true),
+            child: Text(S.delete),
+          ),
         ],
       ),
     );
@@ -282,53 +289,65 @@ class _MealFormScreenState extends State<MealFormScreen> {
     final label = _lookupMode
         ? (qty > 0 ? '$name · ${_qtyText(qty)} ${S.unitName(_unit.key)}' : name)
         : (qty > 0 && qty != 1 ? '$name × ${_qtyText(qty)}' : name);
-    await food.add(MealEntry(
-      date: dateKey(food.day),
-      name: label,
-      calories: cal,
-      protein: pro,
-      carbs: carb,
-      fat: fat,
-      photoPath: widget.photoPath,
-      source: widget.source,
-      createdAt: DateTime.now().toIso8601String(),
-    ));
+    await food.add(
+      MealEntry(
+        date: dateKey(food.day),
+        name: label,
+        calories: cal,
+        protein: pro,
+        carbs: carb,
+        fat: fat,
+        photoPath: widget.photoPath,
+        source: widget.source,
+        createdAt: DateTime.now().toIso8601String(),
+      ),
+    );
     // Corrections and "my foods" go back into the phone cache, per unit.
     if (_lookupMode && qty > 0 && cal > 0) {
       try {
         await _svc.rememberUnit(name, _unit);
         if (_addToMy || _edited) {
-          await _svc.remember(FoodPer.fromPortion(
-            name: name,
-            qty: qty,
-            unit: _unit,
-            calories: cal,
-            protein: pro,
-            carbs: carb,
-            fat: fat,
-            gramsPerUnit: _per?.gramsPerUnit,
-            isSaved: _addToMy,
-          ));
+          await _svc.remember(
+            FoodPer.fromPortion(
+              name: name,
+              qty: qty,
+              unit: _unit,
+              calories: cal,
+              protein: pro,
+              carbs: carb,
+              fat: fat,
+              gramsPerUnit: _per?.gramsPerUnit,
+              isSaved: _addToMy,
+            ),
+          );
         }
       } catch (_) {}
     }
     navigator.pop();
   }
 
-  Widget _field(TextEditingController c, String label,
-          {bool number = true, ValueChanged<String>? onChanged, String? suffix}) =>
-      TextField(
-        controller: c,
-        onChanged: onChanged,
-        keyboardType: number
-            ? const TextInputType.numberWithOptions(decimal: true)
-            : TextInputType.text,
-        decoration: InputDecoration(labelText: label, suffixText: suffix),
-      );
+  Widget _field(
+    TextEditingController c,
+    String label, {
+    bool number = true,
+    ValueChanged<String>? onChanged,
+    String? suffix,
+  }) => TextField(
+    controller: c,
+    onChanged: onChanged,
+    keyboardType: number
+        ? const TextInputType.numberWithOptions(decimal: true)
+        : TextInputType.text,
+    decoration: InputDecoration(labelText: label, suffixText: suffix),
+  );
 
   Widget _macro(TextEditingController c, String label, {String? suffix}) =>
-      _field(c, label,
-          suffix: suffix, onChanged: (_) => setState(() => _edited = true));
+      _field(
+        c,
+        label,
+        suffix: suffix,
+        onChanged: (_) => setState(() => _edited = true),
+      );
 
   Widget _statusNote(ThemeData theme) {
     final scheme = theme.colorScheme;
@@ -340,17 +359,41 @@ class _MealFormScreenState extends State<MealFormScreen> {
           color: scheme.errorContainer.withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(Gap.m),
         ),
-        child: Row(children: [
-          Icon(Icons.info_outline, size: 18, color: scheme.error),
-          const SizedBox(width: Gap.s),
-          Expanded(child: Text(_error!, style: theme.textTheme.bodySmall)),
-        ]),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline, size: 18, color: scheme.error),
+            const SizedBox(width: Gap.s),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_error!, style: theme.textTheme.bodySmall),
+                  if (_errorDetails != null &&
+                      _errorDetails!.trim().isNotEmpty) ...[
+                    const SizedBox(height: Gap.xs),
+                    Text(
+                      _errorDetails!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       );
     }
     if (f == null) {
-      return Text(S.lookupHint,
-          style: theme.textTheme.bodySmall
-              ?.copyWith(color: scheme.onSurfaceVariant));
+      return Text(
+        S.lookupHint,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: scheme.onSurfaceVariant,
+        ),
+      );
     }
     String n(double v) => _fmt(v).isEmpty ? '0' : _fmt(v);
     final baseText = f.unit.isMeasure
@@ -377,26 +420,31 @@ class _MealFormScreenState extends State<MealFormScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(spacing: Gap.s, runSpacing: Gap.xs, children: [
-            if (isEstimate)
-              Chip(
-                label: Text(S.estimateBadge),
-                visualDensity: VisualDensity.compact,
-                side: BorderSide.none,
-                backgroundColor: scheme.tertiaryContainer,
-              ),
-            if (_fromCache)
-              Chip(
-                avatar: const Icon(Icons.phone_android, size: 14),
-                label: Text(S.fromPhone),
-                visualDensity: VisualDensity.compact,
-                side: BorderSide.none,
-              ),
-          ]),
+          Wrap(
+            spacing: Gap.s,
+            runSpacing: Gap.xs,
+            children: [
+              if (isEstimate)
+                Chip(
+                  label: Text(S.estimateBadge),
+                  visualDensity: VisualDensity.compact,
+                  side: BorderSide.none,
+                  backgroundColor: scheme.tertiaryContainer,
+                ),
+              if (_fromCache)
+                Chip(
+                  avatar: const Icon(Icons.phone_android, size: 14),
+                  label: Text(S.fromPhone),
+                  visualDensity: VisualDensity.compact,
+                  side: BorderSide.none,
+                ),
+            ],
+          ),
           const SizedBox(height: Gap.xs),
           Text(
-              '${S.perUnitNote} $baseText: ${n(f.calories)} ${S.kcal} · ${S.protein} ${n(f.protein)} · ${S.carbs} ${n(f.carbs)} · ${S.fat} ${n(f.fat)}',
-              style: theme.textTheme.bodySmall),
+            '${S.perUnitNote} $baseText: ${n(f.calories)} ${S.kcal} · ${S.protein} ${n(f.protein)} · ${S.carbs} ${n(f.carbs)} · ${S.fat} ${n(f.fat)}',
+            style: theme.textTheme.bodySmall,
+          ),
           if (gramNote != null && gramNote.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 2),
@@ -405,9 +453,12 @@ class _MealFormScreenState extends State<MealFormScreen> {
           if (isEstimate)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text(S.lookupEstimateNote,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: scheme.onSurfaceVariant)),
+              child: Text(
+                S.lookupEstimateNote,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
             ),
         ],
       ),
@@ -430,60 +481,81 @@ class _MealFormScreenState extends State<MealFormScreen> {
           if (widget.initialFood != null)
             Padding(
               padding: const EdgeInsets.only(bottom: Gap.m),
-              child: Row(children: [
-                Icon(Icons.qr_code_2,
-                    size: 16, color: theme.colorScheme.primary),
-                const SizedBox(width: Gap.s),
-                Expanded(
-                  child: Text(S.t('barcodeFoundFrom'),
-                      style: theme.textTheme.bodySmall),
-                ),
-              ]),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.qr_code_2,
+                    size: 16,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: Gap.s),
+                  Expanded(
+                    child: Text(
+                      S.t('barcodeFoundFrom'),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+              ),
             ),
           SectionCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _field(_name, S.mealName,
-                    number: false,
-                    onChanged: _lookupMode ? _suggestUnit : null),
+                _field(
+                  _name,
+                  S.mealName,
+                  number: false,
+                  onChanged: _lookupMode ? _suggestUnit : null,
+                ),
                 if (!_lookupMode && widget.estimate != null) ...[
                   const SizedBox(height: Gap.m),
                   _field(_qtyC, S.portionsLabel, onChanged: _onQtyChanged),
                   Padding(
                     padding: const EdgeInsets.only(top: Gap.xs),
                     child: Text(
-                        '1 = ${widget.servingLabel ?? S.unitName('serving')}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant)),
+                      '1 = ${widget.servingLabel ?? S.unitName('serving')}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ),
                 ],
                 if (_lookupMode) ...[
                   const SizedBox(height: Gap.m),
-                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Expanded(
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
                         flex: 5,
-                        child: _field(_qtyC, S.amountLabel,
-                            onChanged: _onQtyChanged)),
-                    const SizedBox(width: Gap.m),
-                    Expanded(
-                      flex: 6,
-                      child: DropdownButtonFormField<FoodUnit>(
-                        key: ValueKey(_unit),
-                        initialValue: _unit,
-                        isExpanded: true,
-                        decoration: InputDecoration(labelText: S.unitText),
-                        items: [
-                          for (final u in FoodUnit.values)
-                            DropdownMenuItem(
-                                value: u, child: Text(S.unitName(u.key))),
-                        ],
-                        onChanged: (u) {
-                          if (u != null) _pickUnit(u);
-                        },
+                        child: _field(
+                          _qtyC,
+                          S.amountLabel,
+                          onChanged: _onQtyChanged,
+                        ),
                       ),
-                    ),
-                  ]),
+                      const SizedBox(width: Gap.m),
+                      Expanded(
+                        flex: 6,
+                        child: DropdownButtonFormField<FoodUnit>(
+                          key: ValueKey(_unit),
+                          initialValue: _unit,
+                          isExpanded: true,
+                          decoration: InputDecoration(labelText: S.unitText),
+                          items: [
+                            for (final u in FoodUnit.values)
+                              DropdownMenuItem(
+                                value: u,
+                                child: Text(S.unitName(u.key)),
+                              ),
+                          ],
+                          onChanged: (u) {
+                            if (u != null) _pickUnit(u);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: Gap.m),
                   FilledButton.icon(
                     onPressed: _busy ? null : _lookup,
@@ -491,7 +563,8 @@ class _MealFormScreenState extends State<MealFormScreen> {
                         ? const SizedBox(
                             width: 18,
                             height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2))
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
                         : const Icon(Icons.auto_awesome),
                     label: Text(_busy ? S.lookingUp : S.fillAuto),
                   ),
@@ -509,49 +582,65 @@ class _MealFormScreenState extends State<MealFormScreen> {
                 children: [
                   Text(S.myFoods, style: theme.textTheme.titleSmall),
                   const SizedBox(height: 2),
-                  Text(S.myFoodsHint,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant)),
+                  Text(
+                    S.myFoodsHint,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                   const SizedBox(height: Gap.m),
-                  Wrap(spacing: Gap.s, runSpacing: Gap.s, children: [
-                    for (final f in _saved)
-                      GestureDetector(
-                        onLongPress: () => _confirmRemove(f),
-                        child: ActionChip(
-                          label: Text(f.unit == FoodUnit.gram
-                              ? f.name
-                              : '${f.name} · ${S.unitName(f.unit.key)}'),
-                          onPressed: () => _useSaved(f),
+                  Wrap(
+                    spacing: Gap.s,
+                    runSpacing: Gap.s,
+                    children: [
+                      for (final f in _saved)
+                        GestureDetector(
+                          onLongPress: () => _confirmRemove(f),
+                          child: ActionChip(
+                            label: Text(
+                              f.unit == FoodUnit.gram
+                                  ? f.name
+                                  : '${f.name} · ${S.unitName(f.unit.key)}',
+                            ),
+                            onPressed: () => _useSaved(f),
+                          ),
                         ),
-                      ),
-                  ]),
+                    ],
+                  ),
                 ],
               ),
             ),
           ],
           const SizedBox(height: Gap.l),
           SectionCard(
-            child: Column(children: [
-              _macro(_cal, S.kcal),
-              const SizedBox(height: Gap.m),
-              Row(children: [
-                Expanded(child: _macro(_pro, S.protein, suffix: S.grams)),
-                const SizedBox(width: Gap.m),
-                Expanded(child: _macro(_carb, S.carbs, suffix: S.grams)),
-                const SizedBox(width: Gap.m),
-                Expanded(child: _macro(_fat, S.fat, suffix: S.grams)),
-              ]),
-              if (_lookupMode)
-                Padding(
-                  padding: const EdgeInsets.only(top: Gap.s),
-                  child: Row(children: [
-                    Expanded(child: Text(S.addToMyFoods)),
-                    Switch(
-                        value: _addToMy,
-                        onChanged: (v) => setState(() => _addToMy = v)),
-                  ]),
+            child: Column(
+              children: [
+                _macro(_cal, S.kcal),
+                const SizedBox(height: Gap.m),
+                Row(
+                  children: [
+                    Expanded(child: _macro(_pro, S.protein, suffix: S.grams)),
+                    const SizedBox(width: Gap.m),
+                    Expanded(child: _macro(_carb, S.carbs, suffix: S.grams)),
+                    const SizedBox(width: Gap.m),
+                    Expanded(child: _macro(_fat, S.fat, suffix: S.grams)),
+                  ],
                 ),
-            ]),
+                if (_lookupMode)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Gap.s),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(S.addToMyFoods)),
+                        Switch(
+                          value: _addToMy,
+                          onChanged: (v) => setState(() => _addToMy = v),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: Gap.l),
           FilledButton(onPressed: _save, child: Text(S.save)),
@@ -560,3 +649,31 @@ class _MealFormScreenState extends State<MealFormScreen> {
     );
   }
 }
+
+/// The line the user reads when a lookup fails. A key with a hidden
+/// character dies as a header error, which the network layer reports as a
+/// connection failure, so it is named for what it is.
+String lookupErrorText(ScanException e) {
+  final cause = (e.cause ?? '').toLowerCase();
+  final keyTrouble =
+      e.kind == ScanErrorKind.noKey ||
+      e.kind == ScanErrorKind.invalidKey ||
+      cause.contains('header') ||
+      cause.contains('header field value');
+  final title = keyTrouble ? S.errKeyChars : _errTitle(e.kind);
+  return '$title. ${S.lookupFailedManual}';
+}
+
+String _errTitle(ScanErrorKind kind) => switch (kind) {
+  ScanErrorKind.noKey => S.errNoKey,
+  ScanErrorKind.invalidKey => S.errInvalidKey,
+  ScanErrorKind.network => S.errNetwork,
+  ScanErrorKind.timeout => S.errTimeout,
+  ScanErrorKind.quota => S.errQuota,
+  ScanErrorKind.modelNotFound => S.errModel,
+  ScanErrorKind.emptyResponse => S.errEmpty,
+  ScanErrorKind.server => S.errServer,
+  ScanErrorKind.badRequest => S.errBadRequest,
+  ScanErrorKind.blocked => S.errBlocked,
+  ScanErrorKind.unknown => S.errUnknown,
+};

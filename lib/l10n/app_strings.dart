@@ -223,6 +223,11 @@ class S {
   static String get errServerBody => t('errServerBody');
   static String get errBadRequest => t('errBadRequest');
   static String get errBadRequestBody => t('errBadRequestBody');
+  static String get errKeyChars => t('errKeyChars');
+  static String get errKeyCharsBody => t('errKeyCharsBody');
+  static String get testKey => t('testKey');
+  static String get testKeyOk => t('testKeyOk');
+  static String get testKeyBusy => t('testKeyBusy');
   static String get errUnknown => t('errUnknown');
   static String get errUnknownBody => t('errUnknownBody');
   static String get errBlocked => t('errBlocked');
@@ -521,6 +526,11 @@ class S {
   'errServerBody': 'The service is having trouble. Try again in a moment.',
   'errBadRequest': 'The request was rejected',
   'errBadRequestBody': 'The service refused the request. The details below show why.',
+  'errKeyChars': 'The API key has a hidden character',
+  'errKeyCharsBody': 'A pasted key often carries a line break or a space. Paste it again on its own, with nothing before or after it.',
+  'testKey': 'Test the key',
+  'testKeyOk': 'The key works.',
+  'testKeyBusy': 'Checking the key...',
   'errUnknown': 'Something went wrong',
   'errUnknownBody': 'The details below show the exact error.',
   'errBlocked': 'The answer was blocked',
@@ -870,6 +880,11 @@ class S {
   'errServerBody': 'الخدمة فيها مشكلة. جرب تاني بعد شوية.',
   'errBadRequest': 'الطلب اترفض',
   'errBadRequestBody': 'الخدمة رفضت الطلب. التفاصيل تحت بتوضح السبب.',
+  'errKeyChars': 'المفتاح فيه حرف مخفي',
+  'errKeyCharsBody': 'المفتاح لما بيتلزق كتير بياخد معاه سطر جديد أو مسافة. الزقه تاني لوحده من غير أي حاجة قبله أو بعده.',
+  'testKey': 'جرّب المفتاح',
+  'testKeyOk': 'المفتاح شغال.',
+  'testKeyBusy': 'بجرّب المفتاح...',
   'errUnknown': 'حصل خطأ',
   'errUnknownBody': 'التفاصيل تحت بتوضح الخطأ بالظبط.',
   'errBlocked': 'الإجابة اتحجبت',

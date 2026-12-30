@@ -62,11 +62,30 @@ class ScanException implements Exception {
 /// next one is used automatically, and the error the user sees names the last
 /// model that was tried.
 class VisionService {
-  VisionService({required this.apiKey, List<String>? models})
-      : models = models ?? defaultModels;
+  VisionService({required String apiKey, List<String>? models})
+      : apiKey = normalizeKey(apiKey),
+        models = models ?? defaultModels;
 
   final String apiKey;
   final List<String> models;
+
+  /// A pasted key can carry a newline, a space or an invisible character.
+  /// Sent as a header, any of those makes dart:io refuse the request with an
+  /// HttpException, which package:http reports as a connection failure, so the
+  /// app used to say "No connection" for a key that was simply not clean.
+  /// Keep only the characters a key can actually contain.
+  static String normalizeKey(String raw) {
+    final cleaned = raw.replaceAll(
+      RegExp(r'[\s\u200b-\u200f\ufeff]'),
+      '',
+    );
+    return cleaned;
+  }
+
+  /// True when the key the user typed had to be cleaned before it could be
+  /// sent, so the app can say so instead of blaming the network.
+  static bool keyHadStrayCharacters(String raw) =>
+      raw.trim().isNotEmpty && normalizeKey(raw) != raw.trim();
 
   /// Free-tier multimodal models, newest first. Checked against Google's
   /// models, pricing and deprecations pages on 2026-12-04.
@@ -103,7 +122,7 @@ Use typical Egyptian/Arabic portion sizes when the dish is local.
 ''';
 
   Future<MealEstimate> estimateMeal(Uint8List imageBytes) async {
-    if (apiKey.trim().isEmpty) {
+    if (apiKey.isEmpty) {
       throw ScanException(ScanErrorKind.noKey);
     }
     ScanException? last;
@@ -141,7 +160,7 @@ Food name: ${jsonEncode(foodName)}
   /// 100 ml for measures, per single unit otherwise. Same model chain and error
   /// handling as the photo scan.
   Future<MealEstimate> estimateFood(String foodName, FoodUnit unit) async {
-    if (apiKey.trim().isEmpty) {
+    if (apiKey.isEmpty) {
       throw ScanException(ScanErrorKind.noKey);
     }
     ScanException? last;
@@ -176,7 +195,7 @@ Food name: ${jsonEncode(foodName)}
     required String prompt,
     required String summary,
   }) async {
-    if (apiKey.trim().isEmpty) {
+    if (apiKey.isEmpty) {
       throw ScanException(ScanErrorKind.noKey);
     }
     ScanException? last;
@@ -241,7 +260,7 @@ Food name: ${jsonEncode(foodName)}
             uri,
             headers: {
               'Content-Type': 'application/json',
-              'x-goog-api-key': apiKey.trim(),
+              'x-goog-api-key': apiKey,
             },
             body: body,
           )

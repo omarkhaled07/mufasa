@@ -3,6 +3,8 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../services/vision_service.dart';
+
 import 'shift.dart';
 
 /// User settings kept on the device only (shared_preferences).
@@ -195,7 +197,10 @@ class SettingsRepository {
 
   Future<void> save(AppSettings settings) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kApiKey, settings.geminiApiKey.trim());
+    await prefs.setString(
+      _kApiKey,
+      VisionService.normalizeKey(settings.geminiApiKey),
+    );
     await prefs.setDouble(_kCalories, settings.calorieGoal);
     await prefs.setDouble(_kProtein, settings.proteinGoal);
     await prefs.setDouble(_kCarbs, settings.carbsGoal);
