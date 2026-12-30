@@ -123,6 +123,14 @@ class VisionService {
   bool get usingIpv4 => _usingIpv4;
 
   /// A client that resolves IPv4 addresses only and connects straight to one.
+  ///
+  /// A connection factory hands dart:io a raw socket, and dart:io does NOT
+  /// wrap it in TLS for an https URL: whatever comes back is used as is. So a
+  /// plain socket here sent an unencrypted request to port 443, which Google
+  /// answers by hanging (a timeout) and Cloudflare answers with "400 The plain
+  /// HTTP request was sent to HTTPS port". The factory therefore performs the
+  /// handshake itself, with the real host name so the certificate still
+  /// validates and SNI is right.
   static http.Client ipv4Client() {
     final inner = HttpClient();
     inner.connectionFactory = (uri, proxyHost, proxyPort) async {
@@ -132,6 +140,14 @@ class VisionService {
       );
       if (addresses.isEmpty) {
         throw const SocketException('no IPv4 address for this host');
+      }
+      if (uri.scheme == 'https') {
+        final raw = await Socket.connect(addresses.first, uri.port);
+        final secure = await SecureSocket.secure(raw, host: uri.host);
+        return ConnectionTask.fromSocket(
+          Future<Socket>.value(secure),
+          () => secure.destroy(),
+        );
       }
       return Socket.startConnect(addresses.first, uri.port);
     };

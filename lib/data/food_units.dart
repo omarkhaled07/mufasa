@@ -37,7 +37,25 @@ enum FoodUnit {
   /// Only a starting point; a remembered choice wins over it.
   static FoodUnit suggest(String name) {
     final n = name.toLowerCase();
-    bool has(List<String> words) => words.any(n.contains);
+    // Match whole words, not substrings: "رز ابيض" (white rice) contains the
+    // letters of "بيض" (eggs), so a plain contains() counted rice as eggs and
+    // asked the user for a number of pieces.
+    final tokens = n
+        .split(RegExp(r'[^a-z\u0600-\u06FF]+'))
+        .where((t) => t.isNotEmpty)
+        .toList();
+    bool has(List<String> words) {
+      for (final t in tokens) {
+        for (final w in words) {
+          final key = w.toLowerCase();
+          if (t == key) return true;
+          if (t.startsWith('ال') && t.substring(2) == key) return true;
+          // a plural or possessive ending: بيضة, بيضتين, عيشة
+          if (t.startsWith(key) && t.length <= key.length + 2) return true;
+        }
+      }
+      return false;
+    }
     if (has([
       'بيض',
       'egg',

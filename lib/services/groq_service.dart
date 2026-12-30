@@ -80,10 +80,9 @@ Food name: ${jsonEncode(foodName)}
         return await _ask(m, foodName, unit);
       } on ScanException catch (e) {
         last = e;
-        if (e.kind == ScanErrorKind.modelNotFound ||
-            e.kind == ScanErrorKind.badRequest) {
-          continue;
-        }
+        // Only a dead model id is worth another try: a rejected request, a
+        // rate limit or a dead connection would just repeat four times.
+        if (e.kind == ScanErrorKind.modelNotFound) continue;
         rethrow;
       }
     }
