@@ -103,7 +103,7 @@ class FoodLookupService {
         _groq ??
         (groqApiKey.trim().isEmpty ? null : GroqService(apiKey: groqApiKey));
     _provider = 'gemini';
-    _note = null;
+    _note = groq == null ? 'Groq: no key in Settings' : null;
     if (groq != null) {
       try {
         final e = await groq.estimateFood(name, unit);
@@ -113,20 +113,51 @@ class FoodLookupService {
         _note =
             'Groq: ${e.kind.name}'
             '${e.statusCode == null ? '' : ' (HTTP ${e.statusCode})'}'
-            '${e.model == null ? '' : ' · ${e.model}'}';
+            '${e.model == null ? '' : ' · ${e.model}'}'
+            '${(e.cause ?? '').trim().isEmpty ? '' : ' · ${e.cause!.trim()}'}'
+            '${(e.rawBody ?? '').trim().isEmpty ? '' : ' · ${_snippet(e.rawBody!)}'}';
         final fallThrough =
             e.kind == ScanErrorKind.network ||
             e.kind == ScanErrorKind.timeout ||
             e.kind == ScanErrorKind.server ||
             e.kind == ScanErrorKind.quota ||
             e.kind == ScanErrorKind.modelNotFound;
-        if (!fallThrough) rethrow;
+        if (!fallThrough) {
+          throw ScanException(
+            e.kind,
+            statusCode: e.statusCode,
+            rawBody: e.rawBody,
+            model: e.model,
+            version: e.version,
+            cause: e.cause,
+            providerNote: _note,
+          );
+        }
       }
     }
-    return VisionService(
-      apiKey: apiKey,
-      models: models,
-    ).estimateFood(name, unit);
+    try {
+      return await VisionService(
+        apiKey: apiKey,
+        models: models,
+      ).estimateFood(name, unit);
+    } on ScanException catch (e) {
+      if (_note == null) rethrow;
+      throw ScanException(
+        e.kind,
+        statusCode: e.statusCode,
+        rawBody: e.rawBody,
+        model: e.model,
+        version: e.version,
+        cause: e.cause,
+        providerNote: _note,
+      );
+    }
+  }
+
+  /// First line of a provider's answer, short enough for the details box.
+  static String _snippet(String body) {
+    final clean = body.replaceAll(RegExp(r'\s+'), ' ').trim();
+    return clean.length <= 160 ? clean : '${clean.substring(0, 160)}...';
   }
 
   static double _clamp(double v, double max) =>

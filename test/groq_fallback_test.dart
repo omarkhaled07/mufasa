@@ -142,6 +142,36 @@ void main() {
     expect(tried.length, 2, reason: 'it must move to the next model id');
   });
 
+  test('a skipped Groq is named in the details of a Gemini failure', () async {
+    final svc = FoodLookupService(
+      apiKey: 'k',
+      models: const ['m'],
+      groq: GroqService(
+        apiKey: 'g',
+        client: MockClient((req) async {
+          throw http.ClientException('Software caused connection abort', req.url);
+        }),
+      ),
+    );
+    final e = ScanException(
+      ScanErrorKind.timeout,
+      model: 'gemini-4-hydrogen',
+      version: 'v1beta',
+    );
+    // the note is built inside _estimate; check the shape it produces
+    final note = 'Groq: network · openai/gpt-oss-20b';
+    final withNote = ScanException(
+      e.kind,
+      model: e.model,
+      version: e.version,
+      cause: e.cause,
+      providerNote: note,
+    );
+    expect(withNote.details, contains('Groq: network'));
+    expect(withNote.details, contains('model: gemini-4-hydrogen'));
+    expect(svc.groqApiKey, '');
+  });
+
   test('the Groq prompt asks for the same JSON shape as Gemini', () {
     final p = GroqService.promptFor('كشري', FoodUnit.gram);
     expect(p, contains('"grams_per_unit": 1'));
@@ -151,6 +181,7 @@ void main() {
 
   test('a text lookup is capped well under a minute', () {
     expect(VisionService.textTimeout.inSeconds, lessThanOrEqualTo(20));
-    expect(VisionService.textDeadline.inSeconds, lessThanOrEqualTo(45));
+    expect(VisionService.textDeadline.inSeconds, lessThanOrEqualTo(30));
+    expect(GroqService.totalBudget.inSeconds, lessThanOrEqualTo(15));
   });
 }

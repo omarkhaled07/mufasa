@@ -44,7 +44,11 @@ class GroqService {
       'https://api.groq.com/openai/v1/chat/completions';
 
   /// Text lookups are tiny; a dead one should fail fast enough to fall back.
-  static const Duration timeout = Duration(seconds: 10);
+  static const Duration timeout = Duration(seconds: 8);
+
+  /// The whole Groq attempt, across every model id, so four dead ids cannot
+  /// cost the user 32 seconds before Gemini is even tried.
+  static const Duration totalBudget = Duration(seconds: 12);
 
   static String promptFor(String foodName, FoodUnit unit) {
     final measure = unit.isMeasure;
@@ -69,7 +73,9 @@ Food name: ${jsonEncode(foodName)}
   Future<MealEstimate> estimateFood(String foodName, FoodUnit unit) async {
     if (apiKey.isEmpty) throw ScanException(ScanErrorKind.noKey);
     ScanException? last;
+    final deadline = DateTime.now().add(totalBudget);
     for (final m in models) {
+      if (DateTime.now().isAfter(deadline)) break;
       try {
         return await _ask(m, foodName, unit);
       } on ScanException catch (e) {

@@ -33,6 +33,7 @@ class ScanException implements Exception {
     this.model,
     this.version,
     this.cause,
+    this.providerNote,
   });
 
   final ScanErrorKind kind;
@@ -44,9 +45,16 @@ class ScanException implements Exception {
   final String? version;
   final String? cause;
 
+  /// What the other provider said before this one was tried, so a fallback
+  /// never hides why the first provider did not answer.
+  final String? providerNote;
+
   /// Short, screenshot-friendly technical summary.
   String get details {
     final parts = <String>[];
+    if (providerNote != null && providerNote!.trim().isNotEmpty) {
+      parts.add(providerNote!.trim());
+    }
     if (statusCode != null) parts.add('HTTP $statusCode');
     if (model != null) parts.add('model: $model');
     if (version != null) parts.add('endpoint: $version');
@@ -145,7 +153,7 @@ class VisionService {
   /// A text lookup is a few hundred bytes each way; 15 s per attempt and 40 s
   /// for the whole chain keeps the button from spinning.
   static const Duration textTimeout = Duration(seconds: 15);
-  static const Duration textDeadline = Duration(seconds: 40);
+  static const Duration textDeadline = Duration(seconds: 25);
 
   final String apiKey;
   final List<String> models;
