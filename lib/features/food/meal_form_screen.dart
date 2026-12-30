@@ -222,8 +222,13 @@ class _MealFormScreenState extends State<MealFormScreen> {
       });
     } on ScanException catch (e) {
       if (!mounted) return;
+      NetworkVerdict? verdict;
+      if (e.kind == ScanErrorKind.network) {
+        verdict = await _svc.reachability();
+      }
+      if (!mounted) return;
       setState(() {
-        _error = lookupErrorText(e);
+        _error = lookupErrorText(e, verdict: verdict);
         // Keep the technical line so a failed lookup names what actually
         // broke instead of blaming the connection.
         _errorDetails = e.details;
@@ -653,7 +658,15 @@ class _MealFormScreenState extends State<MealFormScreen> {
 /// The line the user reads when a lookup fails. A key with a hidden
 /// character dies as a header error, which the network layer reports as a
 /// connection failure, so it is named for what it is.
-String lookupErrorText(ScanException e) {
+String lookupErrorText(ScanException e, {NetworkVerdict? verdict}) {
+  if (e.kind == ScanErrorKind.network && verdict != null) {
+    final title = switch (verdict) {
+      NetworkVerdict.offline => S.errOffline,
+      NetworkVerdict.apiUnreachable => S.errApiBlocked,
+      NetworkVerdict.ok => S.errAborted,
+    };
+    return '$title. ${S.lookupFailedManual}';
+  }
   final cause = (e.cause ?? '').toLowerCase();
   final keyTrouble =
       e.kind == ScanErrorKind.noKey ||

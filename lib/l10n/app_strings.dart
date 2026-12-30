@@ -223,6 +223,9 @@ class S {
   static String get errServerBody => t('errServerBody');
   static String get errBadRequest => t('errBadRequest');
   static String get errBadRequestBody => t('errBadRequestBody');
+  static String get errOffline => t('errOffline');
+  static String get errApiBlocked => t('errApiBlocked');
+  static String get errAborted => t('errAborted');
   static String get errKeyChars => t('errKeyChars');
   static String get errKeyCharsBody => t('errKeyCharsBody');
   static String get testKey => t('testKey');
@@ -526,6 +529,9 @@ class S {
   'errServerBody': 'The service is having trouble. Try again in a moment.',
   'errBadRequest': 'The request was rejected',
   'errBadRequestBody': 'The service refused the request. The details below show why.',
+  'errOffline': 'The phone has no internet',
+  'errApiBlocked': 'Google does not answer on this connection',
+  'errAborted': 'The connection to Google was cut mid-request',
   'errKeyChars': 'The API key has a hidden character',
   'errKeyCharsBody': 'A pasted key often carries a line break or a space. Paste it again on its own, with nothing before or after it.',
   'testKey': 'Test the key',
@@ -880,6 +886,9 @@ class S {
   'errServerBody': 'الخدمة فيها مشكلة. جرب تاني بعد شوية.',
   'errBadRequest': 'الطلب اترفض',
   'errBadRequestBody': 'الخدمة رفضت الطلب. التفاصيل تحت بتوضح السبب.',
+  'errOffline': 'الموبايل مش متصل بالنت',
+  'errApiBlocked': 'جوجل مش بيرد على الاتصال ده',
+  'errAborted': 'الاتصال بجوجل اتقطع في النص',
   'errKeyChars': 'المفتاح فيه حرف مخفي',
   'errKeyCharsBody': 'المفتاح لما بيتلزق كتير بياخد معاه سطر جديد أو مسافة. الزقه تاني لوحده من غير أي حاجة قبله أو بعده.',
   'testKey': 'جرّب المفتاح',

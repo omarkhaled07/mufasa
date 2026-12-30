@@ -28,6 +28,11 @@ class FoodLookupService {
 
   Future<List<FoodPer>> savedFoods() => cache.saved();
 
+  /// Whether Google is reachable at all, asked separately from the lookup so
+  /// a failed fill can say which part broke.
+  Future<NetworkVerdict> reachability() =>
+      VisionService(apiKey: apiKey, models: models).reachability();
+
   /// Unit to start with for [name]: the one used last time, else a guess
   /// from the name (eggs in pieces, milk in ml), else grams.
   Future<FoodUnit> suggestUnit(String name) async {
@@ -44,8 +49,10 @@ class FoodLookupService {
       if (hit.id != null) await cache.touch(hit.id!);
       return FoodLookupResult(hit, fromCache: true);
     }
-    final MealEstimate e = await VisionService(apiKey: apiKey, models: models)
-        .estimateFood(name, unit);
+    final MealEstimate e = await VisionService(
+      apiKey: apiKey,
+      models: models,
+    ).estimateFood(name, unit);
     final gramsPerUnit = e.gramsPerUnit;
     final food = FoodPer(
       key: FoodCache.keyFor(name, unit),

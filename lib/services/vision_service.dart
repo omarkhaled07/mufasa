@@ -30,6 +30,7 @@ class ScanException implements Exception {
     this.statusCode,
     this.rawBody,
     this.model,
+    this.version,
     this.cause,
   });
 
@@ -37,6 +38,9 @@ class ScanException implements Exception {
   final int? statusCode;
   final String? rawBody;
   final String? model;
+
+  /// 'v1beta' or 'v1', when the failure came from a request.
+  final String? version;
   final String? cause;
 
   /// Short, screenshot-friendly technical summary.
@@ -44,10 +48,13 @@ class ScanException implements Exception {
     final parts = <String>[];
     if (statusCode != null) parts.add('HTTP $statusCode');
     if (model != null) parts.add('model: $model');
+    if (version != null) parts.add('endpoint: $version');
     if (cause != null && cause!.trim().isNotEmpty) parts.add(cause!.trim());
     if (rawBody != null && rawBody!.trim().isNotEmpty) {
       final body = rawBody!.trim();
-      parts.add('response: ${body.length > 600 ? body.substring(0, 600) : body}');
+      parts.add(
+        'response: ${body.length > 600 ? body.substring(0, 600) : body}',
+      );
     }
     return parts.join('\n');
   }
@@ -56,15 +63,37 @@ class ScanException implements Exception {
   String toString() => 'ScanException(${kind.name}) $details';
 }
 
+/// Whether Google can be reached from this connection at all.
+enum NetworkVerdict { ok, offline, apiUnreachable }
+
 /// Estimates a meal's macros from a photo with a Gemini vision model.
 ///
 /// The model list is tried in order: if Google retires or renames a model the
 /// next one is used automatically, and the error the user sees names the last
 /// model that was tried.
 class VisionService {
-  VisionService({required String apiKey, List<String>? models})
-      : apiKey = normalizeKey(apiKey),
-        models = models ?? defaultModels;
+  VisionService({
+    required String apiKey,
+    List<String>? models,
+    http.Client? client,
+  }) : apiKey = normalizeKey(apiKey),
+       models = models ?? defaultModels,
+       _client = client ?? http.Client();
+
+  /// Injected in tests; the real app makes a client per service.
+  final http.Client _client;
+
+  /// Google serves generateContent on both surfaces. A model that only exists
+  /// on the beta one answers 404 on v1, and the chain simply moves on.
+  static const List<String> apiVersions = ['v1beta', 'v1'];
+
+  /// One immediate retry per model and endpoint: a socket aborted by the
+  /// carrier or the OS (ECONNABORTED, "Software caused connection abort")
+  /// usually succeeds the second time, and used to end the whole lookup.
+  static const int attemptsPerModel = 2;
+
+  /// Whole chain, so a hanging connection cannot keep the button spinning.
+  static const Duration chainDeadline = Duration(seconds: 75);
 
   final String apiKey;
   final List<String> models;
@@ -75,10 +104,7 @@ class VisionService {
   /// app used to say "No connection" for a key that was simply not clean.
   /// Keep only the characters a key can actually contain.
   static String normalizeKey(String raw) {
-    final cleaned = raw.replaceAll(
-      RegExp(r'[\s\u200b-\u200f\ufeff]'),
-      '',
-    );
+    final cleaned = raw.replaceAll(RegExp(r'[\s\u200b-\u200f\ufeff]'), '');
     return cleaned;
   }
 
@@ -121,26 +147,82 @@ Reply with JSON only, no markdown, in this exact shape:
 Use typical Egyptian/Arabic portion sizes when the dish is local.
 ''';
 
-  Future<MealEstimate> estimateMeal(Uint8List imageBytes) async {
-    if (apiKey.isEmpty) {
-      throw ScanException(ScanErrorKind.noKey);
-    }
+  /// Runs [attempt] over every endpoint and model, retrying a dead socket once
+  /// before moving on. Errors that will not change (a rejected key, quota, a
+  /// blocked answer) stop the chain at once.
+  Future<T> _runChain<T>(
+    Future<T> Function(String version, String model) attempt,
+  ) async {
+    final deadline = DateTime.now().add(chainDeadline);
     ScanException? last;
-    for (final model in models) {
-      try {
-        return await _callModel(model, imageBytes);
-      } on ScanException catch (e) {
-        last = e;
-        if (e.kind == ScanErrorKind.modelNotFound) continue;
-        rethrow;
+    for (final version in apiVersions) {
+      for (final model in models) {
+        for (var tries = 0; tries < attemptsPerModel; tries++) {
+          if (DateTime.now().isAfter(deadline)) {
+            throw last ??
+                ScanException(
+                  ScanErrorKind.timeout,
+                  model: model,
+                  version: version,
+                );
+          }
+          try {
+            return await attempt(version, model);
+          } on ScanException catch (e) {
+            last = e;
+            final retryable =
+                e.kind == ScanErrorKind.network ||
+                e.kind == ScanErrorKind.timeout;
+            if (retryable && tries + 1 < attemptsPerModel) continue;
+            if (retryable || e.kind == ScanErrorKind.modelNotFound) break;
+            rethrow;
+          }
+        }
       }
     }
     throw last ?? ScanException(ScanErrorKind.unknown);
   }
 
+  /// Is Google reachable from this connection at all, and is it the AI host
+  /// that is blocked rather than the whole internet? Two tiny requests, so a
+  /// failed lookup can say which one it was.
+  Future<NetworkVerdict> reachability() async {
+    Future<bool> reachable(String url) async {
+      try {
+        final r = await _client
+            .get(Uri.parse(url))
+            .timeout(const Duration(seconds: 12));
+        return r.statusCode < 500;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    if (await reachable('https://www.gstatic.com/generate_204')) {
+      if (await reachable(
+        'https://generativelanguage.googleapis.com/v1beta/models',
+      )) {
+        return NetworkVerdict.ok;
+      }
+      return NetworkVerdict.apiUnreachable;
+    }
+    return NetworkVerdict.offline;
+  }
+
+  Future<MealEstimate> estimateMeal(Uint8List imageBytes) async {
+    if (apiKey.isEmpty) {
+      throw ScanException(ScanErrorKind.noKey);
+    }
+    return _runChain(
+      (version, model) => _callModel(version, model, imageBytes),
+    );
+  }
+
   static String _unitPrompt(String foodName, FoodUnit unit) {
     final measure = unit.isMeasure;
-    final amount = measure ? '100 ${unit == FoodUnit.ml ? 'ml' : 'g'}' : unit.promptEn;
+    final amount = measure
+        ? '100 ${unit == FoodUnit.ml ? 'ml' : 'g'}'
+        : unit.promptEn;
     final gramsHint = switch (unit) {
       FoodUnit.gram => '"grams_per_unit": 1',
       FoodUnit.ml => '"grams_per_unit": <grams that 1 ml of this food weighs, for example 1.03 for milk>',
@@ -163,30 +245,27 @@ Food name: ${jsonEncode(foodName)}
     if (apiKey.isEmpty) {
       throw ScanException(ScanErrorKind.noKey);
     }
-    ScanException? last;
-    for (final model in models) {
+    return _runChain((version, model) async {
+      final text = await _generate(version, model, [
+        {'text': _unitPrompt(foodName, unit)},
+      ]);
       try {
-        final text = await _generate(model, [
-          {'text': _unitPrompt(foodName, unit)}
-        ]);
-        try {
-          final parsed = jsonDecode(_stripFences(text)) as Map<String, dynamic>;
-          final e = MealEstimate.fromJson(parsed);
-          if (e.calories <= 0 && e.protein <= 0 && e.carbs <= 0 && e.fat <= 0) {
-            throw const FormatException('no usable values');
-          }
-          return e;
-        } catch (_) {
-          throw ScanException(ScanErrorKind.emptyResponse,
-              model: model, cause: 'unparseable answer', rawBody: text);
+        final parsed = jsonDecode(_stripFences(text)) as Map<String, dynamic>;
+        final e = MealEstimate.fromJson(parsed);
+        if (e.calories <= 0 && e.protein <= 0 && e.carbs <= 0 && e.fat <= 0) {
+          throw const FormatException('no usable values');
         }
-      } on ScanException catch (e) {
-        last = e;
-        if (e.kind == ScanErrorKind.modelNotFound) continue;
-        rethrow;
+        return e;
+      } catch (_) {
+        throw ScanException(
+          ScanErrorKind.emptyResponse,
+          model: model,
+          version: version,
+          cause: 'unparseable answer',
+          rawBody: text,
+        );
       }
-    }
-    throw last ?? ScanException(ScanErrorKind.unknown);
+    });
   }
 
   /// One plain text answer from the same model chain. Used for the weekly
@@ -198,35 +277,35 @@ Food name: ${jsonEncode(foodName)}
     if (apiKey.isEmpty) {
       throw ScanException(ScanErrorKind.noKey);
     }
-    ScanException? last;
-    for (final model in models) {
-      try {
-        final text = await _generate(model, [
-          {'text': '$prompt\n\n$summary'}
-        ]);
-        final clean = text.trim();
-        if (clean.isEmpty) {
-          throw ScanException(ScanErrorKind.emptyResponse, model: model);
-        }
-        return clean;
-      } on ScanException catch (e) {
-        last = e;
-        if (e.kind == ScanErrorKind.modelNotFound) continue;
-        rethrow;
+    return _runChain((version, model) async {
+      final text = await _generate(version, model, [
+        {'text': '$prompt\n\n$summary'},
+      ]);
+      final clean = text.trim();
+      if (clean.isEmpty) {
+        throw ScanException(
+          ScanErrorKind.emptyResponse,
+          model: model,
+          version: version,
+        );
       }
-    }
-    throw last ?? ScanException(ScanErrorKind.unknown);
+      return clean;
+    });
   }
 
-  Future<MealEstimate> _callModel(String model, Uint8List imageBytes) async {
-    final text = await _generate(model, [
+  Future<MealEstimate> _callModel(
+    String version,
+    String model,
+    Uint8List imageBytes,
+  ) async {
+    final text = await _generate(version, model, [
       {'text': _prompt},
       {
         'inline_data': {
           'mime_type': 'image/jpeg',
           'data': base64Encode(imageBytes),
-        }
-      }
+        },
+      },
     ]);
     try {
       final parsed = jsonDecode(_stripFences(text)) as Map<String, dynamic>;
@@ -236,26 +315,35 @@ Food name: ${jsonEncode(foodName)}
       }
       return estimate;
     } catch (e) {
-      throw ScanException(ScanErrorKind.emptyResponse,
-          model: model, cause: 'unparseable answer', rawBody: text);
+      throw ScanException(
+        ScanErrorKind.emptyResponse,
+        model: model,
+        version: version,
+        cause: 'unparseable answer',
+        rawBody: text,
+      );
     }
   }
 
   /// One generateContent call; returns the model's text answer.
-  Future<String> _generate(String model, List<Map<String, Object?>> parts) async {
+  Future<String> _generate(
+    String version,
+    String model,
+    List<Map<String, Object?>> parts,
+  ) async {
     final uri = Uri.parse(
-      'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent',
+      'https://generativelanguage.googleapis.com/$version/models/$model:generateContent',
     );
     final body = jsonEncode({
       'contents': [
-        {'parts': parts}
+        {'parts': parts},
       ],
       'generationConfig': {'response_mime_type': 'application/json'},
     });
 
     final http.Response response;
     try {
-      response = await http
+      response = await _client
           .post(
             uri,
             headers: {
@@ -266,68 +354,116 @@ Food name: ${jsonEncode(foodName)}
           )
           .timeout(timeout);
     } on TimeoutException {
-      throw ScanException(ScanErrorKind.timeout, model: model);
+      throw ScanException(
+        ScanErrorKind.timeout,
+        model: model,
+        version: version,
+      );
     } on SocketException catch (e) {
-      throw ScanException(ScanErrorKind.network, model: model, cause: e.message);
+      throw ScanException(
+        ScanErrorKind.network,
+        model: model,
+        version: version,
+        cause: e.message,
+      );
     } on http.ClientException catch (e) {
-      throw ScanException(ScanErrorKind.network, model: model, cause: e.message);
+      throw ScanException(
+        ScanErrorKind.network,
+        model: model,
+        version: version,
+        cause: e.message,
+      );
     } catch (e) {
-      throw ScanException(ScanErrorKind.unknown, model: model, cause: '$e');
+      throw ScanException(
+        ScanErrorKind.unknown,
+        model: model,
+        version: version,
+        cause: '$e',
+      );
     }
 
     if (response.statusCode != 200) {
-      throw _httpError(response.statusCode, response.body, model);
+      throw _httpError(response.statusCode, response.body, model, version);
     }
 
     Map<String, dynamic> decoded;
     try {
       decoded = jsonDecode(response.body) as Map<String, dynamic>;
     } catch (_) {
-      throw ScanException(ScanErrorKind.emptyResponse,
-          statusCode: response.statusCode, model: model, rawBody: response.body);
+      throw ScanException(
+        ScanErrorKind.emptyResponse,
+        statusCode: response.statusCode,
+        model: model,
+        version: version,
+        rawBody: response.body,
+      );
     }
 
     final feedback = decoded['promptFeedback'] as Map<String, dynamic>?;
     if (feedback != null && feedback['blockReason'] != null) {
-      throw ScanException(ScanErrorKind.blocked,
-          statusCode: response.statusCode,
-          model: model,
-          rawBody: 'blockReason: ${feedback['blockReason']}');
+      throw ScanException(
+        ScanErrorKind.blocked,
+        statusCode: response.statusCode,
+        model: model,
+        version: version,
+        rawBody: 'blockReason: ${feedback['blockReason']}',
+      );
     }
 
     final candidates = decoded['candidates'] as List<dynamic>?;
     if (candidates == null || candidates.isEmpty) {
-      throw ScanException(ScanErrorKind.emptyResponse,
-          statusCode: response.statusCode, model: model, rawBody: response.body);
+      throw ScanException(
+        ScanErrorKind.emptyResponse,
+        statusCode: response.statusCode,
+        model: model,
+        version: version,
+        rawBody: response.body,
+      );
     }
 
     final first = candidates.first as Map<String, dynamic>;
-    final respParts = (first['content'] as Map<String, dynamic>?)?['parts']
-        as List<dynamic>?;
+    final respParts =
+        (first['content'] as Map<String, dynamic>?)?['parts'] as List<dynamic>?;
     final text = respParts == null || respParts.isEmpty
         ? null
         : (respParts.first as Map<String, dynamic>)['text'] as String?;
     if (text == null || text.trim().isEmpty) {
-      throw ScanException(ScanErrorKind.emptyResponse,
-          statusCode: response.statusCode, model: model, rawBody: response.body);
+      throw ScanException(
+        ScanErrorKind.emptyResponse,
+        statusCode: response.statusCode,
+        model: model,
+        version: version,
+        rawBody: response.body,
+      );
     }
 
     return text;
   }
 
-  ScanException _httpError(int status, String body, String model) {
+  ScanException _httpError(
+    int status,
+    String body,
+    String model,
+    String version,
+  ) {
     final kind = switch (status) {
-      400 => body.contains('API_KEY_INVALID')
-          ? ScanErrorKind.invalidKey
-          : ScanErrorKind.badRequest,
+      400 =>
+        body.contains('API_KEY_INVALID')
+            ? ScanErrorKind.invalidKey
+            : ScanErrorKind.badRequest,
       401 || 403 => ScanErrorKind.invalidKey,
       404 => ScanErrorKind.modelNotFound,
       429 => ScanErrorKind.quota,
       >= 500 => ScanErrorKind.server,
       _ => ScanErrorKind.badRequest,
     };
-    return ScanException(kind,
-        statusCode: status, model: model, rawBody: body);
+    return ScanException(
+      kind,
+      statusCode: status,
+      model: model,
+      version: version,
+      rawBody: body,
+    );
   }
 
   /// Models sometimes wrap JSON in code fences even when asked not to.
