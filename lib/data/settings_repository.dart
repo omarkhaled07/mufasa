@@ -112,6 +112,12 @@ class AppSettings {
     ShiftSettings? shift,
   }) => AppSettings(
     geminiApiKey: geminiApiKey ?? this.geminiApiKey,
+    // These four were accepted by copyWith and then dropped on the floor, so
+    // saving settings silently wiped the Groq key and the weekly coach note.
+    groqApiKey: groqApiKey ?? this.groqApiKey,
+    checkInWeek: checkInWeek ?? this.checkInWeek,
+    coachNote: coachNote ?? this.coachNote,
+    coachNoteWeek: coachNoteWeek ?? this.coachNoteWeek,
     calorieGoal: calorieGoal ?? this.calorieGoal,
     proteinGoal: proteinGoal ?? this.proteinGoal,
     carbsGoal: carbsGoal ?? this.carbsGoal,
@@ -121,7 +127,6 @@ class AppSettings {
     deloadDismissedWeek: deloadDismissedWeek ?? this.deloadDismissedWeek,
     language: language ?? this.language,
     visionModels: visionModels ?? this.visionModels,
-    checkInWeek: checkInWeek ?? this.checkInWeek,
     adaptiveEnabled: adaptiveEnabled ?? this.adaptiveEnabled,
     goalMode: goalMode ?? this.goalMode,
     goalPace: goalPace ?? this.goalPace,
